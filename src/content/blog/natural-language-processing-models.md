@@ -7,7 +7,7 @@ slug: modelos-pln
 featured: true
 draft: false
 tags:
-  - ai
+  - ia
 language: pt
 description: Explicação dos diferentes modelos de PLN utilizados atualmente em IA 
 ---

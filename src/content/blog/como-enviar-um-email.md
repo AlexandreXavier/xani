@@ -7,7 +7,7 @@ slug: como-enviar-um-email
 featured: true
 draft: false
 tags:
-  - ai
+  - ia
 language: pt
 description: Como enviar um email
 ---
