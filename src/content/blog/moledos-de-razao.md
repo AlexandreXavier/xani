@@ -7,7 +7,7 @@ slug: modelos-de-razao
 featured: true
 draft: true
 tags:
-  - ai
+  - ia
 language: pt
 description:
   Como os politicos ocidentais estão com uma percepçao errada da IA.

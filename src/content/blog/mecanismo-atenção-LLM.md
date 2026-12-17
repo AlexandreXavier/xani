@@ -7,7 +7,7 @@ slug: Mecanismo-Atenção-LLM
 featured: true
 draft: false
 tags:
-  - ai
+  - ia
 language: pt
 description: Processo de Geração de Texto em LLMs
 ---
