@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Inferência de LLMs de Pesos Abertos — Dos Pesos à Armadura de Agente</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. User-requested base palette mapped onto Carbon roles */
+      --color-fill: 251, 254, 251;
+      --color-text-base: 40, 39, 40;
+      --color-accent: 0, 108, 172;
+      --color-card: 230, 230, 230;
+      --color-card-muted: 205, 205, 205;
+      --color-border: 236, 233, 233;
+
+      /* Page and surfaces */
+      --background: rgb(var(--color-fill));
+      --surface-container-low: #f3f5f3;
+      --surface-container: rgb(var(--color-card));
+      --surface-container-high: rgb(var(--color-card-muted));
+
+      /* Ink */
+      --on-surface: rgb(var(--color-text-base));
+      --on-surface-variant: #525052;
+
+      /* Rules */
+      --outline: #767476;
+      --outline-variant: rgb(var(--color-border));
+
+      /* Accents */
+      --primary: rgb(var(--color-accent));
+      --on-primary: #fbfefb;
+      --primary-container: #d8ebf7;
+      --on-primary-container: #282728;
+      --secondary: #5c5a5c;
+      --tertiary: #198038;
+      --error: #c92a2a;
+      --on-error: #fbfefb;
+
+      /* Weight polarity & Data series */
+      --weight-neg: #006cac;
+      --weight-pos: #c92a2a;
+      --weight-zero: #f3f5f3;
+      --data-1: #006cac;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #c92a2a;
+      --data-context: #767476;
+
+      /* Semantic */
+      --positive: var(--tertiary);
+      --positive-bg: #e3f4e8;
+      --warning: #8a5600;
+      --warning-bg: #f8eed8;
+      --error-bg: #fae6e6;
+      --focus: var(--primary);
+
+      /* Fonts (user requested IBM Plex Mono) */
+      --font-headline: 'IBM Plex Mono', monospace;
+      --font-body: 'IBM Plex Mono', monospace;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(40 39 40 / 0.1);
+      --shadow-2: 0 4px 12px rgb(40 39 40 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --rule-strong: 1px solid var(--outline);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(1.85rem, 1.35rem + 2.2vw, 2.85rem);
+      --headline-size: clamp(1.5rem, 1.25rem + 0.9vw, 1.95rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+      --body-size: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Page layout */
+    .page-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      display: grid;
+      gap: var(--space-2xl);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Masthead */
+    .masthead {
+      border-bottom: var(--rule-strong);
+      padding-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm) var(--space-lg);
+    }
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .masthead-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+    .masthead-nav a {
+      color: var(--primary);
+      text-decoration: none;
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .masthead-nav a:hover {
+      border-bottom-color: var(--primary);
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .display-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0;
+      max-width: 26ch;
+    }
+    .display-title strong {
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .lede {
+      max-width: 65ch;
+      margin: 0;
+      color: var(--on-surface);
+      font-size: var(--subhead-size);
+      line-height: 1.55;
+      font-weight: 400;
+    }
+
+    /* Key figures strip */
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-tile {
+      background: var(--surface-container-low);
+      border-top: var(--rule);
+      border-right: var(--rule);
+      border-left: var(--rule);
+      border-bottom: var(--rule-strong);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .metric-tile.is-primary {
+      border-bottom: var(--indicator);
+      background: var(--surface-container);
+    }
+    .key-value {
+      font-size: 1.65rem;
+      font-weight: 300;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .metric-note {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Sections */
+    .narrative-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+    }
+    .section-head {
+      border-bottom: var(--rule-strong);
+      padding-bottom: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.25;
+      margin: 0;
+      max-width: 48ch;
+    }
+    .section-title strong {
+      font-weight: 600;
+    }
+    .prose {
+      max-width: 65ch;
+      margin: 0;
+    }
+    .prose-stack {
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    /* Asymmetric Grids */
+    .split-7-5 {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-5-7 {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Carbon Flat Layers */
+    .layer {
+      background: var(--surface-container-low);
+      border: var(--rule);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .layer-solid {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .layer-nested {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .layer-muted {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .callout {
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .callout-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      margin: 0;
+    }
+    .callout p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Controls & Buttons (Carbon square corners, >= 44px touch targets) */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .carbon-select {
+      min-height: 44px;
+      padding: 0 var(--space-xl) 0 var(--space-md);
+      background: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 22%);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    /* Segmented row */
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Token Output Stream */
+    .token-stage {
+      background: var(--background);
+      border: var(--rule-strong);
+      padding: var(--space-md);
+      min-height: 92px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: var(--space-xs);
+    }
+    .tok {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      font-size: 0.9375rem;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tok.is-prompt {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .tok.is-generated {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+    .tok.is-base-drift {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--on-surface);
+    }
+    .tok.is-thinking {
+      background: var(--surface-container-low);
+      border-style: dashed;
+      border-color: var(--outline);
+      color: var(--on-surface-variant);
+      font-style: italic;
+    }
+
+    /* Block tunnel progress bar */
+    .tunnel-meter {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .tunnel-bar-grid {
+      display: grid;
+      grid-template-columns: repeat(36, minmax(0, 1fr));
+      gap: 2px;
+    }
+    .tunnel-cell {
+      height: 12px;
+      background: var(--surface-container);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .tunnel-cell.is-done {
+      background: var(--primary);
+    }
+
+    /* Softmax Probability Bars */
+    .softmax-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .softmax-row {
+      display: grid;
+      grid-template-columns: minmax(110px, 160px) minmax(0, 1fr) 72px;
+      gap: var(--space-sm);
+      align-items: center;
+      font-size: 0.875rem;
+    }
+    .softmax-tok {
+      padding: 2px 6px;
+      background: var(--surface-container);
+      border: var(--rule);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .softmax-track {
+      height: 18px;
+      background: var(--surface-container-low);
+      border: var(--rule);
+      position: relative;
+    }
+    .softmax-fill {
+      height: 100%;
+      background: var(--data-context);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .softmax-row.is-winner .softmax-fill {
+      background: var(--primary);
+    }
+    .softmax-row.is-winner .softmax-tok {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .softmax-pct {
+      text-align: right;
+      font-weight: 500;
+    }
+
+    /* Tables */
+    .data-table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule-strong);
+      border-bottom: var(--rule-strong);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    table.carbon-table thead th {
+      background: var(--surface-container);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      font-weight: 600;
+      border-bottom: var(--rule-strong);
+    }
+    table.carbon-table tbody tr {
+      border-bottom: var(--rule);
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    table.carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* Status Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 2px 10px;
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .tag-ok {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .tag-warn {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+    .tag-cloud {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag-err {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    /* Weight Matrix Canvas & Inspector */
+    .matrix-box {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .matrix-canvas-wrap {
+      background: var(--background);
+      border: var(--rule-strong);
+      padding: var(--space-sm);
+      display: grid;
+      place-items: center;
+      min-height: 240px;
+    }
+    canvas#weight-canvas {
+      width: 100%;
+      max-width: 520px;
+      height: 220px;
+      display: block;
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border: 1px solid var(--outline);
+    }
+    .swatch-neg { background: var(--weight-neg); }
+    .swatch-zero { background: var(--weight-zero); }
+    .swatch-pos { background: var(--weight-pos); }
+
+    /* Attention Token Chips */
+    .attn-sentence {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--rule-strong);
+    }
+    .attn-tok {
+      min-height: 44px;
+      padding: 6px 12px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .attn-tok:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .attn-tok.is-query {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+    .attn-tok.is-high-key {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+    .qkv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .qkv-card {
+      background: var(--background);
+      border: var(--rule);
+      border-top: var(--indicator);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .qkv-card.is-key { border-top-color: var(--data-2); }
+    .qkv-card.is-val { border-top-color: var(--tertiary); }
+    .attn-bar-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr) 48px;
+      gap: var(--space-xs);
+      align-items: center;
+      font-size: 0.8125rem;
+    }
+    .attn-bar-track {
+      height: 12px;
+      background: var(--surface-container-low);
+      border: var(--rule);
+    }
+    .attn-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Transformer Stepper */
+    .step-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-xs);
+    }
+    .step-tab {
+      min-height: 44px;
+      padding: var(--space-sm);
+      text-align: left;
+      background: var(--surface-container-low);
+      border: 0;
+      border-bottom: 2px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+    }
+    .step-tab:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .step-tab.is-active {
+      background: var(--background);
+      color: var(--on-surface);
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+
+    /* Inline SVG Schematics */
+    .svg-schematic {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: var(--background);
+      border: var(--rule);
+    }
+
+    /* List separators */
+    .clean-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .clean-list li {
+      padding-top: var(--space-sm);
+      border-top: var(--rule);
+    }
+    .clean-list li:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    /* Footer */
+    .page-footer {
+      border-top: var(--rule-strong);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 780px) {
+      .split-7-5, .split-5-7 {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .softmax-row {
+        grid-template-columns: 100px minmax(0, 1fr) 56px;
+      }
+      .tunnel-bar-grid {
+        grid-template-columns: repeat(18, minmax(0, 1fr));
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="masthead">
+      <span class="label">ARQUITETURA DE SISTEMAS IA · PESOS ABERTOS</span>
+      <nav class="masthead-nav" aria-label="Secções do guia">
+        <a href="#simulador-inferencia">00 · Inferência</a>
+        <a href="#treino">01 · Treino</a>
+        <a href="#pesos">02 · Pesos</a>
+        <a href="#memoria">03 · Memória</a>
+        <a href="#transformer">04 · Transformer</a>
+        <a href="#harness">05 · Armadura</a>
+      </nav>
+    </header>
+
+    <section class="hero" id="simulador-inferencia">
+      <h1 class="display-title">
+        Como um LLM de pesos abertos <strong>prevê a próxima palavra</strong> no teu computador
+      </h1>
+      <p class="lede">
+        Um modelo como o Qwen 3 (8B) não «pensa» como um humano: é um ficheiro de 5,23 GB com 8,19 mil milhões de números organizados em 399 tabelas. A cada palavra gerada, os teus tokens atravessam um túnel de 36 blocos matemáticos até que a função Softmax escolha o próximo token mais provável.
+      </p>
+
+      <div class="metric-strip">
+        <div class="metric-tile is-primary">
+          <span class="label">Parâmetros (Qwen 3 8B)</span>
+          <span class="key-value">8,19 × 10⁹</span>
+          <p class="metric-note">399 tabelas numéricas · 5,23 GB</p>
+        </div>
+        <div class="metric-tile">
+          <span class="label">Vocabulário de Tokens</span>
+          <span class="key-value">151 936</span>
+          <p class="metric-note">Vetores de 4 096 dimensões cada</p>
+        </div>
+        <div class="metric-tile">
+          <span class="label">Profundidade do Túnel</span>
+          <span class="key-value">36 blocos</span>
+          <p class="metric-note">Atenção + Feed-Forward por bloco</p>
+        </div>
+        <div class="metric-tile">
+          <span class="label">Modelo de Escala (Muse Spark)</span>
+          <span class="key-value">816 × 10⁹</span>
+          <p class="metric-note">~500 GB · exige nuvem de GPUs</p>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE 1: Autoregressive Token & Softmax Simulator -->
+      <div class="layer" aria-labelledby="sim1-heading">
+        <div class="section-head">
+          <span class="label">Simulador Interativo 01 · Decodificação Autoregressiva</span>
+          <h2 class="section-title" id="sim1-heading">Observa a <strong>previsão token a token</strong> e as probabilidades Softmax</h2>
+        </div>
+
+        <div class="control-bar">
+          <div class="field-group">
+            <label class="field-label" for="sim-model-select">Modelo &amp; Fase de Treino</label>
+            <select id="sim-model-select" class="carbon-select" onchange="resetSim1()">
+              <option value="qwen-post">Qwen 3 (8B) — Pós-treinado (Instrução)</option>
+              <option value="base-pre">Modelo Base — Apenas Pré-treino</option>
+              <option value="deepseek-think">DeepSeek R1 (8B) — Modelo de Raciocínio</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="sim-prompt-select">Pergunta de Entrada (Prompt)</label>
+            <select id="sim-prompt-select" class="carbon-select" onchange="resetSim1()">
+              <option value="france">A capital de França é</option>
+              <option value="travel">Um viajante está a planear</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-sim-step" onclick="stepSim1()">
+            <i data-lucide="step-forward" aria-hidden="true"></i>
+            Prever 1 token
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-sim-run" onclick="runAllSim1()">
+            <i data-lucide="play" aria-hidden="true"></i>
+            Correr sequência
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="resetSim1()">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            Reiniciar
+          </button>
+        </div>
+
+        <div class="split-7-5">
+          <div class="prose-stack">
+            <div>
+              <span class="label">Fluxo de Tokens na Janela de Contexto</span>
+              <div class="token-stage" id="sim1-tokens" aria-live="polite"></div>
+            </div>
+            <div class="tunnel-meter">
+              <div style="display:flex; justify-content:space-between; gap: var(--space-sm);">
+                <span class="label">Passagem pelos 36 blocos Transformer</span>
+                <span class="label" id="sim1-block-counter">0 / 36 blocos</span>
+              </div>
+              <div class="tunnel-bar-grid" id="sim1-tunnel-grid" aria-hidden="true"></div>
+            </div>
+            <p class="metric-note" id="sim1-explanation"></p>
+          </div>
+
+          <div class="layer-nested">
+            <span class="label">Candidatos na Saída (Função Softmax)</span>
+            <div class="softmax-list" id="sim1-softmax"></div>
+            <p class="metric-note" id="sim1-softmax-note">
+              Nota: em inglês e em muitos tokenizadores, o espaço antes da palavra faz parte do token vencedor (ex.: <code>« Paris»</code> com 99,6% vs. <code>«Paris»</code> sem espaço).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: PRE-TRAINING vs POST-TRAINING & DISTILLATION -->
+    <section class="narrative-section" id="treino">
+      <div class="section-head">
+        <span class="label">01 · Da Leitura Passiva à Obediência</span>
+        <h2 class="section-title">O pré-treino ensina a <strong>continuar texto</strong>; só o pós-treino ensina a responder e usar ferramentas</h2>
+      </div>
+
+      <div class="split-7-5">
+        <div class="prose-stack">
+          <p class="prose">
+            Antes de qualquer ficheiro chegar ao teu computador, os fabricantes alimentam milhares de GPUs com biliões e biliões de palavras da internet, Wikipédia e livros. Esse <strong>pré-treino</strong> codifica a linguagem humana em matrizes gigantes: o modelo aprende que depois de «A capital de França é» costuma surgir «Paris».
+          </p>
+          <p class="prose">
+            Contudo, um modelo apenas pré-treinado comporta-se como uma criança no jardim de infância: conhece factos soltos, mas não sabe seguir ordens nem usar ferramentas. Se lhe perguntares «Capital de França?», tende a repetir o padrão — «Capital de Espanha? Capital da China? Capital do Japão?» — em vez de dar a resposta.
+          </p>
+          <p class="prose">
+            É o <strong>pós-treino</strong> que transforma o modelo num assistente útil: recebe milhões de pares pergunta-resposta avaliados com feedback humano, aprende a invocar ferramentas (pesquisar na internet, gerar imagens, editar vídeo) e a recusar pedidos perigosos (como ensinar a construir uma bomba).
+          </p>
+        </div>
+
+        <div class="prose-stack">
+          <div class="layer-solid">
+            <span class="label">Comparação de Capacidades</span>
+            <ul class="clean-list">
+              <li>
+                <strong>1. Pré-treino (Base):</strong> Continua qualquer texto estatisticamente. Não obedece a instruções nem chama ferramentas.
+              </li>
+              <li>
+                <strong>2. Pós-treino (Instrução):</strong> Responde diretamente a perguntas, segue formatos de chat e recusa pedidos nocivos.
+              </li>
+              <li>
+                <strong>3. Afinação &amp; Destilação:</strong> Transfere conhecimento de um modelo «professor» maior para um modelo «aluno» mais rápido nos teus próprios dados.
+              </li>
+            </ul>
+          </div>
+
+          <div class="callout">
+            <p class="callout-title">Caso real: Destilação no Nvidia Nemotron Super 3 (120B)</p>
+            <p>
+              Ao perguntar diretamente ao Nemotron Super 3 na AWS Bedrock que modelo de pesos abertos estava a usar, ele respondeu que corria sobre o <strong>Kimi K3</strong> da Moonshot AI. A Nvidia descarregou os pesos do Kimi K3 e aplicou pós-treino/destilação (transferência de conhecimento de um modelo professor maior) para o adaptar às suas tarefas.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: OPEN WEIGHTS vs OPEN SOURCE + WEIGHT INSPECTOR -->
+    <section class="narrative-section" id="pesos">
+      <div class="section-head">
+        <span class="label">02 · O Que São Realmente os «Pesos Abertos»</span>
+        <h2 class="section-title">«Pesos abertos» não significa código aberto — são <strong>matrizes de números positivos e negativos</strong></h2>
+      </div>
+
+      <div class="split-5-7">
+        <div class="prose-stack">
+          <p class="prose">
+            Diz-se frequentemente «IA de código aberto», mas quase todos os modelos populares — <strong>Qwen</strong>, <strong>DeepSeek</strong>, <strong>Llama</strong>, <strong>Kimi</strong>, <strong>GLM</strong>, <strong>MiniMax</strong>, <strong>Mistral</strong>, <strong>Muse Spark</strong> ou <strong>GPT OSS</strong> — são apenas modelos de <strong>pesos abertos</strong>.
+          </p>
+          <p class="prose">
+            Os fabricantes publicam os resultados numéricos finais (frequentemente no Hugging Face, descarregáveis via Ollama para ficheiros locais encriptados/binários em <code>~/.ollama/models/blobs</code>), mas guardam em segredo o código de treino e as receitas de dados que formam o seu fosso competitivo. Já a Anthropic (Claude), a OpenAI e a Gemini mantêm os seus modelos principais fechados, enquanto a Nvidia defende pesos abertos porque levam mais equipas a comprar GPUs.
+          </p>
+          <p class="prose">
+            Cada tabela de pesos contém apenas números decimais: no visualizador ao lado, <strong style="color:var(--weight-neg);">azul</strong> representa valores negativos e <strong style="color:var(--weight-pos);">vermelho</strong> valores positivos. Os vetores de <strong>Normalização Estável</strong> mantêm esses números num intervalo controlado entre camadas — exatamente como padronizar as alturas de 30 alunos subtraindo a média da turma e dividindo pelo desvio padrão.
+          </p>
+        </div>
+
+        <!-- INTERACTIVE 2A: Weight Matrix & Steady Normalizer -->
+        <div class="layer matrix-box" aria-labelledby="sim2a-heading">
+          <div>
+            <span class="label">Inspetor Interativo 02 · Matrizes &amp; Normalização</span>
+            <h3 class="subhead" id="sim2a-heading" style="margin: var(--space-xs) 0 0; font-size: var(--subhead-size); font-weight: 600;">
+              Anatomia das 399 tabelas do Qwen 3 (8B)
+            </h3>
+          </div>
+
+          <div class="control-bar">
+            <div class="field-group">
+              <label class="field-label" for="matrix-table-select">Selecionar Tabela de Pesos</label>
+              <select id="matrix-table-select" class="carbon-select" onchange="renderWeightMatrix()">
+                <option value="embed">Token Embedding (151 936 × 4 096)</option>
+                <option value="norm">Steady Normalizer (1 × 4 096)</option>
+                <option value="attn_q">Attention Query (4 096 × 4 096)</option>
+                <option value="ffn_widen">Feed-Forward Widen (12 288 × 4 096)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-secondary" id="btn-normalize-toggle" onclick="toggleNormalization()">
+              <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+              Aplicar Steady Normalizer
+            </button>
+          </div>
+
+          <div class="matrix-canvas-wrap">
+            <canvas id="weight-canvas" width="520" height="220" aria-label="Mapa térmico dos pesos da matriz selecionada"></canvas>
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch swatch-neg"></span> Negativo (azul)</span>
+            <span class="legend-item"><span class="swatch swatch-zero"></span> Próximo de zero</span>
+            <span class="legend-item"><span class="swatch swatch-pos"></span> Positivo (vermelho)</span>
+          </div>
+
+          <div class="layer-nested" id="matrix-readout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INFERENCE & MEMORY CALCULATOR -->
+    <section class="narrative-section" id="memoria">
+      <div class="section-head">
+        <span class="label">03 · Inferência Local vs. Nuvem</span>
+        <h2 class="section-title">Para correr inferência, <strong>o ficheiro inteiro tem de caber na memória</strong></h2>
+      </div>
+
+      <p class="prose">
+        Inferência é o processo de alimentar os pesos já treinados com uma pergunta e calcular o próximo token — nada é aprendido durante a inferência. Existem três vias: a API nativa do fabricante, uma <strong>nuvem de inferência</strong> (como AWS Bedrock, Groq ou Fireworks, que alojam centenas de milhares de GPUs) ou correr localmente via <strong>Ollama</strong>. Seleciona a memória disponível no teu computador para veres o que cabe localmente.
+      </p>
+
+      <!-- INTERACTIVE 2B: Hardware RAM & Cost Comparator -->
+      <div class="layer" aria-labelledby="sim2b-heading">
+        <div class="control-bar" style="justify-content: space-between;">
+          <div>
+            <span class="label">Simulador Interativo 03 · Orçamento de Memória</span>
+            <h3 id="sim2b-heading" style="margin: var(--space-xs) 0 0; font-size: var(--subhead-size); font-weight: 600;">
+              Memória RAM / VRAM do Computador
+            </h3>
+          </div>
+          <div class="seg-group" role="group" aria-label="Memória do computador em GB">
+            <button type="button" class="btn btn-ghost ram-btn" data-ram="8" onclick="setRam(8)">8 GB</button>
+            <button type="button" class="btn btn-ghost ram-btn is-selected" data-ram="16" onclick="setRam(16)">16 GB (Portátil)</button>
+            <button type="button" class="btn btn-ghost ram-btn" data-ram="32" onclick="setRam(32)">32 GB</button>
+            <button type="button" class="btn btn-ghost ram-btn" data-ram="64" onclick="setRam(64)">64 GB</button>
+            <button type="button" class="btn btn-ghost ram-btn" data-ram="512" onclick="setRam(512)">512 GB+</button>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Modelo</th>
+                <th class="num">Parâmetros</th>
+                <th class="num">Tamanho em Memória</th>
+                <th>Estado no Hardware</th>
+                <th>Custo Real de Referência</th>
+              </tr>
+            </thead>
+            <tbody id="ram-table-body"></tbody>
+          </table>
+        </div>
+
+        <p class="metric-note" id="ram-summary-note"></p>
+      </div>
+    </section>
+
+    <!-- SECTION 4: INSIDE THE TRANSFORMER (Q, K, V + 36-BLOCK TUNNEL) -->
+    <section class="narrative-section" id="transformer">
+      <div class="section-head">
+        <span class="label">04 · Por Dentro do Artigo «Attention Is All You Need»</span>
+        <h2 class="section-title">Como a Atenção (<strong>Q, K, V</strong>) e o Feed-Forward processam cada palavra ao longo de 36 blocos</h2>
+      </div>
+
+      <p class="prose">
+        Na inferência usamos apenas o lado direito do Transformer — o <strong>Decoder</strong> — porque o treino prévio já condensou o conhecimento nos pesos. Modelos sequenciais antigos (como LSTMs) falhavam em frases longas para perceber a quem se refere um pronome. O mecanismo de Atenção resolve isto com três matrizes calculadas em paralelo: <strong>Query</strong>, <strong>Key</strong> e <strong>Value</strong>.
+      </p>
+
+      <!-- INTERACTIVE 3A: Q/K/V Attention Explorer -->
+      <div class="layer" aria-labelledby="sim3a-heading">
+        <div>
+          <span class="label">Laboratório Interativo 04 · Mecanismo de Atenção</span>
+          <h3 id="sim3a-heading" style="margin: var(--space-xs) 0 0; font-size: var(--subhead-size); font-weight: 600;">
+            Clica num token da frase para inspecionar Query, Key e Value
+          </h3>
+        </div>
+
+        <div class="attn-sentence" id="attn-sentence-row" role="group" aria-label="Tokens da frase de exemplo"></div>
+
+        <div class="qkv-grid">
+          <div class="qkv-card">
+            <span class="label">1. Query (Q) — «O que procuro?»</span>
+            <p id="qkv-query-text" style="margin:0; font-size: 0.9rem;"></p>
+          </div>
+          <div class="qkv-card is-key">
+            <span class="label">2. Key (K) — «Quem oferece correspondência?»</span>
+            <div id="qkv-key-bars" style="display:grid; gap: var(--space-xs);"></div>
+          </div>
+          <div class="qkv-card is-val">
+            <span class="label">3. Value (V) — «O que é entregue?»</span>
+            <p id="qkv-val-text" style="margin:0; font-size: 0.9rem;"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE 3B: 6-Stage Decoder Block Stepper -->
+      <div class="layer-solid" aria-labelledby="sim3b-heading">
+        <div>
+          <span class="label">Esquema Interativo 05 · Fluxo de Dados num Bloco Decoder</span>
+          <h3 id="sim3b-heading" style="margin: var(--space-xs) 0 0; font-size: var(--subhead-size); font-weight: 600;">
+            Percorre as 6 etapas desde o texto de entrada até à probabilidade final
+          </h3>
+        </div>
+
+        <div class="step-tabs" role="tablist" aria-label="Etapas do bloco Transformer">
+          <button type="button" class="step-tab is-active" data-step="0" onclick="selectPipelineStep(0)">
+            <span class="label">Etapa 01</span>
+            <span>Token &amp; Embedding</span>
+          </button>
+          <button type="button" class="step-tab" data-step="1" onclick="selectPipelineStep(1)">
+            <span class="label">Etapa 02</span>
+            <span>Steady Normalizer</span>
+          </button>
+          <button type="button" class="step-tab" data-step="2" onclick="selectPipelineStep(2)">
+            <span class="label">Etapa 03</span>
+            <span>Atenção Q · K · V</span>
+          </button>
+          <button type="button" class="step-tab" data-step="3" onclick="selectPipelineStep(3)">
+            <span class="label">Etapa 04</span>
+            <span>Feed-Forward (Gate &amp; Widen)</span>
+          </button>
+          <button type="button" class="step-tab" data-step="4" onclick="selectPipelineStep(4)">
+            <span class="label">Etapa 05</span>
+            <span>Pilha ×36 Blocos</span>
+          </button>
+          <button type="button" class="step-tab" data-step="5" onclick="selectPipelineStep(5)">
+            <span class="label">Etapa 06</span>
+            <span>Scoring &amp; Softmax</span>
+          </button>
+        </div>
+
+        <div class="split-5-7">
+          <div class="layer-nested" id="pipeline-detail-panel"></div>
+          <svg class="svg-schematic" viewBox="0 0 640 240" aria-label="Diagrama esquemático do bloco Transformer Decoder">
+            <defs>
+              <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--outline)"></path>
+              </marker>
+            </defs>
+            <!-- Pipeline nodes -->
+            <g id="svg-node-0">
+              <rect x="16" y="76" width="90" height="88" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"></rect>
+              <text x="61" y="112" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface)">Embedding</text>
+              <text x="61" y="130" text-anchor="middle" font-size="9" fill="var(--on-surface-variant)">152k × 4096</text>
+            </g>
+            <line x1="106" y1="120" x2="128" y2="120" stroke="var(--outline)" stroke-width="1.5" marker-end="url(#arrow-head)"></line>
+
+            <g id="svg-node-1">
+              <rect x="130" y="76" width="84" height="88" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"></rect>
+              <text x="172" y="112" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface)">Norm</text>
+              <text x="172" y="130" text-anchor="middle" font-size="9" fill="var(--on-surface-variant)">1 × 4096</text>
+            </g>
+            <line x1="214" y1="120" x2="236" y2="120" stroke="var(--outline)" stroke-width="1.5" marker-end="url(#arrow-head)"></line>
+
+            <g id="svg-node-2">
+              <rect x="238" y="42" width="102" height="156" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"></rect>
+              <text x="289" y="64" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface)">Atenção</text>
+              <rect x="250" y="76" width="78" height="26" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+              <text x="289" y="93" text-anchor="middle" font-size="10" fill="var(--on-surface)">Q (4096²)</text>
+              <rect x="250" y="108" width="78" height="26" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+              <text x="289" y="125" text-anchor="middle" font-size="10" fill="var(--on-surface)">K (4096²)</text>
+              <rect x="250" y="140" width="78" height="26" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+              <text x="289" y="157" text-anchor="middle" font-size="10" fill="var(--on-surface)">V (4096²)</text>
+              <text x="289" y="186" text-anchor="middle" font-size="9" fill="var(--on-surface-variant)">+ Add &amp; Norm</text>
+            </g>
+            <line x1="340" y1="120" x2="362" y2="120" stroke="var(--outline)" stroke-width="1.5" marker-end="url(#arrow-head)"></line>
+
+            <g id="svg-node-3">
+              <rect x="364" y="54" width="104" height="132" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"></rect>
+              <text x="416" y="78" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface)">Feed-Forward</text>
+              <rect x="376" y="90" width="80" height="26" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+              <text x="416" y="107" text-anchor="middle" font-size="10" fill="var(--on-surface)">Gate (12 288)</text>
+              <rect x="376" y="122" width="80" height="26" fill="var(--background)" stroke="var(--outline-variant)"></rect>
+              <text x="416" y="139" text-anchor="middle" font-size="10" fill="var(--on-surface)">Widen (12 288)</text>
+              <text x="416" y="172" text-anchor="middle" font-size="9" fill="var(--on-surface-variant)">→ 4096 + Soma</text>
+            </g>
+            <line x1="468" y1="120" x2="490" y2="120" stroke="var(--outline)" stroke-width="1.5" marker-end="url(#arrow-head)"></line>
+
+            <g id="svg-node-4">
+              <rect x="492" y="84" width="52" height="72" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"></rect>
+              <text x="518" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface)">×36</text>
+              <text x="518" y="134" text-anchor="middle" font-size="9" fill="var(--on-surface-variant)">Blocos</text>
+            </g>
+            <line x1="544" y1="120" x2="562" y2="120" stroke="var(--outline)" stroke-width="1.5" marker-end="url(#arrow-head)"></line>
+
+            <g id="svg-node-5">
+              <rect x="564" y="68" width="64" height="104" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"></rect>
+              <text x="596" y="102" text-anchor="middle" font-size="10" font-weight="600" fill="var(--on-surface)">Scoring</text>
+              <text x="596" y="120" text-anchor="middle" font-size="10" font-weight="600" fill="var(--on-surface)">&amp;</text>
+              <text x="596" y="138" text-anchor="middle" font-size="10" font-weight="600" fill="var(--primary)">Softmax</text>
+              <text x="596" y="158" text-anchor="middle" font-size="9" fill="var(--on-surface-variant)">P(token)</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: AGENT HARNESS & SHARED MEMORY -->
+    <section class="narrative-section" id="harness">
+      <div class="section-head">
+        <span class="label">05 · Do Modelo Isolado ao Sistema Completo</span>
+        <h2 class="section-title">A <strong>armadura de agente</strong> transforma a previsão de texto em ação com ferramentas e memória</h2>
+      </div>
+
+      <div class="split-7-5">
+        <div class="prose-stack">
+          <p class="prose">
+            Um modelo de pesos abertos sozinho apenas cospe o próximo token. Para resolver tarefas reais — como gerir mensagens ou automatizar fluxos de trabalho empresariais — o modelo alimenta uma <strong>armadura de agente</strong> (<em>agent harness</em>, como o Waku Agent demonstrado por Sean).
+          </p>
+          <p class="prose">
+            Canais externos como o <strong>Slack</strong>, <strong>Telegram</strong> ou <strong>GitHub</strong> encaminham pedidos para a caixa de entrada da armadura. A armadura monta o contexto, envia-o para o motor de inferência (local via Ollama ou numa nuvem como AWS Bedrock/Groq), interpreta chamadas a ferramentas e consulta uma camada de <strong>memória persistente partilhada</strong> entre diferentes agentes (Claude, GPT, Hermes, Muse ou modelos locais). Para empresas preocupadas com privacidade, correr pesos abertos na própria infraestrutura evita enviar dados internos para terceiros.
+          </p>
+        </div>
+
+        <svg class="svg-schematic" viewBox="0 0 460 250" aria-label="Arquitetura de uma armadura de agente com pesos abertos e memória partilhada">
+          <defs>
+            <marker id="arrow-harness" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--primary)"></path>
+            </marker>
+          </defs>
+          <!-- Gateways -->
+          <rect x="16" y="20" width="110" height="44" fill="var(--surface-container-low)" stroke="var(--outline)"></rect>
+          <text x="71" y="46" text-anchor="middle" font-size="11" fill="var(--on-surface)">Slack / Telegram</text>
+          <rect x="16" y="76" width="110" height="44" fill="var(--surface-container-low)" stroke="var(--outline)"></rect>
+          <text x="71" y="102" text-anchor="middle" font-size="11" fill="var(--on-surface)">GitHub / Inbox</text>
+
+          <line x1="126" y1="42" x2="168" y2="72" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arrow-harness)"></line>
+          <line x1="126" y1="98" x2="168" y2="82" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arrow-harness)"></line>
+
+          <!-- Harness -->
+          <rect x="172" y="34" width="136" height="92" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"></rect>
+          <text x="240" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-primary-container)">Armadura de Agente</text>
+          <text x="240" y="84" text-anchor="middle" font-size="10" fill="var(--on-primary-container)">Orquestração &amp; Contexto</text>
+          <text x="240" y="104" text-anchor="middle" font-size="10" fill="var(--on-primary-container)">Chamada de Ferramentas</text>
+
+          <!-- Inference engines -->
+          <line x1="308" y1="62" x2="342" y2="46" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arrow-harness)"></line>
+          <line x1="308" y1="96" x2="342" y2="108" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arrow-harness)"></line>
+
+          <rect x="346" y="20" width="98" height="48" fill="var(--surface-container)" stroke="var(--outline)"></rect>
+          <text x="395" y="42" text-anchor="middle" font-size="10" font-weight="600" fill="var(--on-surface)">Local (Ollama)</text>
+          <text x="395" y="57" text-anchor="middle" font-size="9" fill="var(--on-surface-variant)">Qwen 3 · 0 $</text>
+
+          <rect x="346" y="84" width="98" height="48" fill="var(--surface-container)" stroke="var(--outline)"></rect>
+          <text x="395" y="106" text-anchor="middle" font-size="10" font-weight="600" fill="var(--on-surface)">Nuvem (Bedrock)</text>
+          <text x="395" y="121" text-anchor="middle" font-size="9" fill="var(--on-surface-variant)">120B–816B · GPUs</text>
+
+          <!-- Shared Memory -->
+          <line x1="240" y1="126" x2="240" y2="168" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arrow-harness)"></line>
+          <rect x="92" y="172" width="296" height="58" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"></rect>
+          <text x="240" y="198" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface)">Memória Corporativa Partilhada</text>
+          <text x="240" y="216" text-anchor="middle" font-size="9" fill="var(--on-surface-variant)">Acessível entre Claude, GPT, Hermes, Muse e modelos locais</text>
+        </svg>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <div>
+        <strong>Resumo essencial:</strong> Pré-treino e pós-treino criam matrizes de números (pesos abertos); a inferência faz atravessar os teus tokens por dezenas de blocos de Normalização, Atenção (Q/K/V) e Feed-Forward até ao Softmax; e a armadura de agente transforma essas previsões em ferramentas e memória útil.
+      </div>
+      <div>
+        <strong>Fontes:</strong> Vídeo «You Can Learn Open Source LLM Inference In 30 Min | Weights, Attention, Transformers, Harness» (Sean’s AI Stories) · Artigo fundacional «Attention Is All You Need» (Vaswani et al., 2017).
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SIMULADOR DE INFERÊNCIA AUTOREGRESSIVA (SIM 1)
+       ========================================================================= */
+    const SIM_SCENARIOS = {
+      'qwen-post|france': {
+        promptTokens: [`<|chat|>`, `A`, ` capital`, ` de`, ` França`, ` é`],
+        note: `Qwen 3 (8B) pós-treinado reconhece a intenção da pergunta e converge em 36 blocos para o token vencedor com 99,6% de probabilidade.`,
+        steps: [
+          {
+            token: ` Paris`,
+            type: `generated`,
+            blocks: 36,
+            candidates: [
+              { tok: `« Paris» (com espaço)`, pct: 99.6 },
+              { tok: `« » (espaço)`, pct: 0.2 },
+              { tok: `«Paris» (sem espaço)`, pct: 0.1 },
+              { tok: `«★» / outros`, pct: 0.1 }
+            ]
+          },
+          {
+            token: `.`,
+            type: `generated`,
+            blocks: 36,
+            candidates: [
+              { tok: `«.»`, pct: 94.2 },
+              { tok: `«,»`, pct: 4.1 },
+              { tok: `«!»`, pct: 0.9 },
+              { tok: `<|eos|>`, pct: 0.8 }
+            ]
+          }
+        ]
+      },
+      'base-pre|france': {
+        promptTokens: [`A`, ` capital`, ` de`, ` França`, ` é`],
+        note: `Sem pós-treino, o modelo base comporta-se como texto contínuo da internet: tende a continuar a enumerar países e perguntas em vez de responder diretamente.`,
+        steps: [
+          {
+            token: ` uma`,
+            type: `base-drift`,
+            blocks: 36,
+            candidates: [
+              { tok: `« uma»`, pct: 34.5 },
+              { tok: `« Paris»`, pct: 31.0 },
+              { tok: `«?»`, pct: 21.4 },
+              { tok: `« a»`, pct: 13.1 }
+            ]
+          },
+          {
+            token: ` pergunta.`,
+            type: `base-drift`,
+            blocks: 36,
+            candidates: [
+              { tok: `« pergunta.»`, pct: 41.2 },
+              { tok: `« cidade»`, pct: 28.6 },
+              { tok: `« questão»`, pct: 18.0 },
+              { tok: `« dúvida»`, pct: 12.2 }
+            ]
+          },
+          {
+            token: ` Capital`,
+            type: `base-drift`,
+            blocks: 36,
+            candidates: [
+              { tok: `« Capital»`, pct: 48.0 },
+              { tok: `« A»`, pct: 27.5 },
+              { tok: `« Qual»`, pct: 15.2 },
+              { tok: `« E»`, pct: 9.3 }
+            ]
+          },
+          {
+            token: ` de Espanha?`,
+            type: `base-drift`,
+            blocks: 36,
+            candidates: [
+              { tok: `« de Espanha?»`, pct: 52.8 },
+              { tok: `« da China?»`, pct: 25.1 },
+              { tok: `« do Japão?»`, pct: 14.0 },
+              { tok: `« de Itália?»`, pct: 8.1 }
+            ]
+          }
+        ]
+      },
+      'deepseek-think|france': {
+        promptTokens: [`<|chat|>`, `A`, ` capital`, ` de`, ` França`, ` é`],
+        note: `Um modelo de raciocínio (DeepSeek R1 8B) gera primeiro tokens internos de pensamento antes da resposta final — consumindo tempo e 5,2 GB de RAM mesmo para perguntas simples.`,
+        steps: [
+          {
+            token: `<think> Pergunta simples de geografia…`,
+            type: `thinking`,
+            blocks: 36,
+            candidates: [
+              { tok: `«<think>»`, pct: 98.4 },
+              { tok: `« Paris»`, pct: 1.1 },
+              { tok: `« A»`, pct: 0.3 },
+              { tok: `« É»`, pct: 0.2 }
+            ]
+          },
+          {
+            token: ` França → Paris. </think>`,
+            type: `thinking`,
+            blocks: 36,
+            candidates: [
+              { tok: `«</think>»`, pct: 96.7 },
+              { tok: `« Mas»`, pct: 1.8 },
+              { tok: `« Logo»`, pct: 1.0 },
+              { tok: `« Portanto»`, pct: 0.5 }
+            ]
+          },
+          {
+            token: ` Paris.`,
+            type: `generated`,
+            blocks: 36,
+            candidates: [
+              { tok: `« Paris.»`, pct: 99.6 },
+              { tok: `« A»`, pct: 0.2 },
+              { tok: `« Lisboa»`, pct: 0.1 },
+              { tok: `« Lyon»`, pct: 0.1 }
+            ]
+          }
+        ]
+      },
+      'qwen-post|travel': {
+        promptTokens: [`<|chat|>`, `Um`, ` viajante`, ` está`, ` a`],
+        note: `Tal como demonstrado no exemplo final do vídeo, a função Softmax transforma pontuações brutas da última camada na distribuição de probabilidades para escolher «planear».`,
+        steps: [
+          {
+            token: ` planear`,
+            type: `generated`,
+            blocks: 36,
+            candidates: [
+              { tok: `« planear»`, pct: 84.3 },
+              { tok: `« preparar»`, pct: 9.2 },
+              { tok: `« organizar»`, pct: 4.1 },
+              { tok: `« viajar»`, pct: 2.4 }
+            ]
+          },
+          {
+            token: ` uma`,
+            type: `generated`,
+            blocks: 36,
+            candidates: [
+              { tok: `« uma»`, pct: 76.5 },
+              { tok: `« a»`, pct: 18.2 },
+              { tok: `« o»`, pct: 3.1 },
+              { tok: `« férias»`, pct: 2.2 }
+            ]
+          },
+          {
+            token: ` rota.`,
+            type: `generated`,
+            blocks: 36,
+            candidates: [
+              { tok: `« rota.»`, pct: 58.9 },
+              { tok: `« viagem.»`, pct: 31.4 },
+              { tok: `« visita.»`, pct: 6.2 },
+              { tok: `« estadia.»`, pct: 3.5 }
+            ]
+          }
+        ]
+      },
+      'base-pre|travel': {
+        promptTokens: [`Um`, ` viajante`, ` está`, ` a`],
+        note: `No modelo base sem alinhamento de instrução, as probabilidades ficam mais dispersas entre vários verbos descritivos de narrativas.`,
+        steps: [
+          {
+            token: ` caminhar`,
+            type: `base-drift`,
+            blocks: 36,
+            candidates: [
+              { tok: `« caminhar»`, pct: 38.4 },
+              { tok: `« planear»`, pct: 29.7 },
+              { tok: `« chegar»`, pct: 19.8 },
+              { tok: `« olhar»`, pct: 12.1 }
+            ]
+          },
+          {
+            token: ` pela estrada.`,
+            type: `base-drift`,
+            blocks: 36,
+            candidates: [
+              { tok: `« pela estrada.»`, pct: 44.0 },
+              { tok: `« no deserto.»`, pct: 26.5 },
+              { tok: `« devagar.»`, pct: 17.3 },
+              { tok: `« só.»`, pct: 12.2 }
+            ]
+          }
+        ]
+      },
+      'deepseek-think|travel': {
+        promptTokens: [`<|chat|>`, `Um`, ` viajante`, ` está`, ` a`],
+        note: `No exemplo final do vídeo com DeepSeek, o modelo pondera opções internamente antes de atribuir a maior probabilidade Softmax a «planear».`,
+        steps: [
+          {
+            token: `<think> Contexto de itinerário… </think>`,
+            type: `thinking`,
+            blocks: 36,
+            candidates: [
+              { tok: `«<think>»`, pct: 97.9 },
+              { tok: `« planear»`, pct: 1.4 },
+              { tok: `« fazer»`, pct: 0.4 },
+              { tok: `« decidir»`, pct: 0.3 }
+            ]
+          },
+          {
+            token: ` planear`,
+            type: `generated`,
+            blocks: 36,
+            candidates: [
+              { tok: `« planear»`, pct: 91.2 },
+              { tok: `« organizar»`, pct: 5.1 },
+              { tok: `« preparar»`, pct: 2.5 },
+              { tok: `« reservar»`, pct: 1.2 }
+            ]
+          },
+          {
+            token: ` o seu itinerário.`,
+            type: `generated`,
+            blocks: 36,
+            candidates: [
+              { tok: `« o seu itinerário.»`, pct: 74.6 },
+              { tok: `« as férias.»`, pct: 16.2 },
+              { tok: `« a viagem.»`, pct: 6.4 },
+              { tok: `« o voo.»`, pct: 2.8 }
+            ]
+          }
+        ]
+      }
+    };
+
+    let sim1StepIndex = 0;
+    let sim1Timer = null;
+
+    function initTunnelGrid() {
+      const grid = document.getElementById('sim1-tunnel-grid');
+      if (!grid) return;
+      let html = ``;
+      for (let i = 0; i < 36; i++) {
+        html += `<div class="tunnel-cell" id="tunnel-cell-${i}"></div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function getCurrentSimScenario() {
+      const mEl = document.getElementById('sim-model-select');
+      const pEl = document.getElementById('sim-prompt-select');
+      const key = `${mEl ? mEl.value : 'qwen-post'}|${pEl ? pEl.value : 'france'}`;
+      return SIM_SCENARIOS[key] || SIM_SCENARIOS['qwen-post|france'];
+    }
+
+    function renderSim1() {
+      const scenario = getCurrentSimScenario();
+      const stage = document.getElementById('sim1-tokens');
+      const softmaxEl = document.getElementById('sim1-softmax');
+      const noteEl = document.getElementById('sim1-explanation');
+      const blockCounter = document.getElementById('sim1-block-counter');
+      const btnStep = document.getElementById('btn-sim-step');
+      const btnRun = document.getElementById('btn-sim-run');
+
+      if (stage) {
+        let tokHtml = ``;
+        scenario.promptTokens.forEach(function(t) {
+          tokHtml += `<span class="tok is-prompt">${escapeHtml(t)}</span>`;
+        });
+        for (let i = 0; i < sim1StepIndex; i++) {
+          const st = scenario.steps[i];
+          const cls = st.type === `thinking` ? `is-thinking` : (st.type === `base-drift` ? `is-base-drift` : `is-generated`);
+          tokHtml += `<span class="tok ${cls}">${escapeHtml(st.token)}</span>`;
+        }
+        stage.innerHTML = tokHtml;
+      }
+
+      const activeStep = sim1StepIndex > 0 ? scenario.steps[sim1StepIndex - 1] : scenario.steps[0];
+      const blocksDone = sim1StepIndex > 0 ? activeStep.blocks : 0;
+      if (blockCounter) blockCounter.textContent = `${blocksDone} / 36 blocos`;
+      for (let b = 0; b < 36; b++) {
+        const cell = document.getElementById(`tunnel-cell-${b}`);
+        if (cell) {
+          if (b < blocksDone) cell.classList.add('is-done');
+          else cell.classList.remove('is-done');
+        }
+      }
+
+      if (softmaxEl) {
+        let sHtml = ``;
+        activeStep.candidates.forEach(function(cand, idx) {
+          const winnerCls = (idx === 0 && sim1StepIndex > 0) ? `is-winner` : ``;
+          const widthPct = sim1StepIndex > 0 ? cand.pct : 0;
+          const labelPct = sim1StepIndex > 0 ? `${cand.pct.toFixed(1).replace('.', ',')}%` : `—`;
+          sHtml += `
+            <div class="softmax-row ${winnerCls}">
+              <span class="softmax-tok">${escapeHtml(cand.tok)}</span>
+              <div class="softmax-track"><div class="softmax-fill" style="width:${widthPct}%;"></div></div>
+              <span class="softmax-pct">${labelPct}</span>
+            </div>
+          `;
+        });
+        softmaxEl.innerHTML = sHtml;
+      }
+
+      if (noteEl) noteEl.textContent = scenario.note;
+
+      const done = sim1StepIndex >= scenario.steps.length;
+      if (btnStep) btnStep.disabled = done;
+      if (btnRun) btnRun.disabled = done;
+    }
+
+    function stepSim1() {
+      const scenario = getCurrentSimScenario();
+      if (sim1StepIndex < scenario.steps.length) {
+        sim1StepIndex += 1;
+        renderSim1();
+      }
+    }
+
+    function runAllSim1() {
+      if (sim1Timer) clearInterval(sim1Timer);
+      sim1Timer = setInterval(function() {
+        const scenario = getCurrentSimScenario();
+        if (sim1StepIndex < scenario.steps.length) {
+          sim1StepIndex += 1;
+          renderSim1();
+        } else {
+          clearInterval(sim1Timer);
+          sim1Timer = null;
+        }
+      }, 550);
+    }
+
+    function resetSim1() {
+      if (sim1Timer) {
+        clearInterval(sim1Timer);
+        sim1Timer = null;
+      }
+      sim1StepIndex = 0;
+      renderSim1();
+    }
+
+    /* =========================================================================
+       2. INSPETOR DE MATRIZ DE PESOS (SIM 2A)
+       ========================================================================= */
+    const MATRIX_META = {
+      embed: {
+        title: `Token Embedding (151 936 linhas × 4 096 colunas)`,
+        desc: `Cada um dos ~152 mil tokens conhecidos recebe um vetor de 4 096 números decimais aprendidos no treino.`
+      },
+      norm: {
+        title: `Steady Normalizer (1 linha × 4 096 colunas)`,
+        desc: `Vetor de normalização: mantém os valores em escala estável entre operações (análoga à padronização das alturas de 30 alunos).`
+      },
+      attn_q: {
+        title: `Attention Query (4 096 linhas × 4 096 colunas)`,
+        desc: `Matriz quadrada dentro de cada bloco que transforma o vetor do token para perguntar «o que estou a procurar noutros tokens?».`
+      },
+      ffn_widen: {
+        title: `Feed-Forward Widen (12 288 linhas × 4 096 colunas)`,
+        desc: `Expande temporariamente cada token para 12 288 dimensões para testar milhares de hipóteses em paralelo antes de comprimir de novo para 4 096.`
+      }
+    };
+
+    let isNormalized = false;
+
+    function toggleNormalization() {
+      isNormalized = !isNormalized;
+      const btn = document.getElementById('btn-normalize-toggle');
+      if (btn) {
+        if (isNormalized) {
+          btn.classList.add('is-selected');
+          btn.innerHTML = `<i data-lucide="check" aria-hidden="true"></i> Normalização Ativa (Steady)`;
+        } else {
+          btn.classList.remove('is-selected');
+          btn.innerHTML = `<i data-lucide="sliders-horizontal" aria-hidden="true"></i> Aplicar Steady Normalizer`;
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+      renderWeightMatrix();
+    }
+
+    function pseudoWeight(seed, r, c) {
+      const x = Math.sin(seed * 12.9898 + r * 78.233 + c * 37.719) * 43758.5453;
+      return (x - Math.floor(x)) * 2 - 1;
+    }
+
+    function renderWeightMatrix() {
+      const select = document.getElementById('matrix-table-select');
+      const tableKey = select ? select.value : 'attn_q';
+      const meta = MATRIX_META[tableKey] || MATRIX_META.attn_q;
+      const readout = document.getElementById('matrix-readout');
+      const canvas = document.getElementById('weight-canvas');
+
+      if (readout) {
+        const rangeLabel = isNormalized ? `[-1,00, +1,00] (média 0, σ = 1)` : `[-3,85, +4,12] (bruto sem padronizar)`;
+        readout.innerHTML = `
+          <div><strong>${escapeHtml(meta.title)}</strong></div>
+          <div style="font-size:0.8125rem; color:var(--on-surface-variant);">${escapeHtml(meta.desc)}</div>
+          <div class="label">Intervalo atual da amostra: ${escapeHtml(rangeLabel)}</div>
+        `;
+      }
+
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const colNeg = styles.getPropertyValue('--weight-neg').trim();
+      const colPos = styles.getPropertyValue('--weight-pos').trim();
+      const colZero = styles.getPropertyValue('--weight-zero').trim();
+      const colLine = styles.getPropertyValue('--outline-variant').trim();
+
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cols = 32;
+      const rows = tableKey === 'norm' ? 1 : (tableKey === 'ffn_widen' ? 18 : 14);
+      const cellW = w / cols;
+      const cellH = tableKey === 'norm' ? 48 : h / rows;
+      const yOffset = tableKey === 'norm' ? (h - cellH) / 2 : 0;
+      const seed = tableKey === 'embed' ? 1 : (tableKey === 'norm' ? 2 : (tableKey === 'attn_q' ? 3 : 4));
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          let val = pseudoWeight(seed, r, c);
+          if (!isNormalized) {
+            val = val * 1.45;
+          } else {
+            val = Math.tanh(val * 0.9);
+          }
+          if (Math.abs(val) < 0.14) {
+            ctx.fillStyle = colZero;
+          } else if (val < 0) {
+            ctx.globalAlpha = Math.min(1, Math.abs(val));
+            ctx.fillStyle = colNeg;
+          } else {
+            ctx.globalAlpha = Math.min(1, Math.abs(val));
+            ctx.fillStyle = colPos;
+          }
+          ctx.fillRect(c * cellW, yOffset + r * cellH, cellW - 1, cellH - 1);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = colLine;
+          ctx.strokeRect(c * cellW, yOffset + r * cellH, cellW - 1, cellH - 1);
+        }
+      }
+    }
+
+    /* =========================================================================
+       3. CALCULADORA DE MEMÓRIA LOCAL VS. NUVEM (SIM 2B)
+       ========================================================================= */
+    const HARDWARE_MODELS = [
+      {
+        name: `Qwen 3 (8B)`,
+        params: `8,19 mil milhões`,
+        sizeGb: 5.23,
+        sizeLabel: `5,23 GB`,
+        costNote: `0 $ localmente (ex.: 2,9k entrada + 153 saída)`
+      },
+      {
+        name: `DeepSeek R1 (8B)`,
+        params: `8 mil milhões`,
+        sizeGb: 5.20,
+        sizeLabel: `~5,2 GB`,
+        isThinking: true,
+        costNote: `0 $ localmente, mas exige longo ciclo de pensamento`
+      },
+      {
+        name: `GPT OSS (20B)`,
+        params: `20 mil milhões`,
+        sizeGb: 65.0,
+        sizeLabel: `65 GB`,
+        costNote: `Exige RAM > 64 GB ou nuvem de inferência`
+      },
+      {
+        name: `Nvidia Nemotron Super 3`,
+        params: `120 mil milhões`,
+        sizeGb: 140.0,
+        sizeLabel: `> 120 GB`,
+        costNote: `0,02 cêntimos na AWS Bedrock (9,8k entrada + 39 saída)`
+      },
+      {
+        name: `Muse Spark`,
+        params: `816 mil milhões`,
+        sizeGb: 500.0,
+        sizeLabel: `~500 GB`,
+        costNote: `Exige centro de dados (centenas de GPUs)`
+      }
+    ];
+
+    let selectedRamGb = 16;
+
+    function setRam(gb) {
+      selectedRamGb = gb;
+      document.querySelectorAll('.ram-btn').forEach(function(btn) {
+        if (Number(btn.dataset.ram) === gb) btn.classList.add('is-selected');
+        else btn.classList.remove('is-selected');
+      });
+      renderRamTable();
+    }
+
+    function renderRamTable() {
+      const tbody = document.getElementById('ram-table-body');
+      const note = document.getElementById('ram-summary-note');
+      if (!tbody) return;
+
+      let html = ``;
+      HARDWARE_MODELS.forEach(function(m) {
+        let badge = ``;
+        if (m.sizeGb <= selectedRamGb * 0.55) {
+          badge = m.isThinking
+            ? `<span class="tag tag-warn">CABE (LENTO A PENSAR)</span>`
+            : `<span class="tag tag-ok">CORRE LOCALMENTE</span>`;
+        } else if (m.sizeGb <= selectedRamGb * 0.85) {
+          badge = `<span class="tag tag-warn">APERTO DE MEMÓRIA</span>`;
+        } else {
+          badge = `<span class="tag tag-cloud">EXIGE NUVEM DE INFERÊNCIA</span>`;
+        }
+        html += `
+          <tr>
+            <td><strong>${escapeHtml(m.name)}</strong></td>
+            <td class="num">${escapeHtml(m.params)}</td>
+            <td class="num">${escapeHtml(m.sizeLabel)}</td>
+            <td>${badge}</td>
+            <td>${escapeHtml(m.costNote)}</td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+
+      if (note) {
+        if (selectedRamGb <= 16) {
+          note.textContent = `Com ${selectedRamGb} GB de memória total (como o portátil de 16 GB do exemplo), carregar 5,23 GB já consome grande parte dos recursos — modelos acima de 20B exigem nuvem (AWS Bedrock, Groq, Fireworks).`;
+        } else if (selectedRamGb < 512) {
+          note.textContent = `Com ${selectedRamGb} GB consegues correr confortavelmente modelos de 8B a 20B localmente a custo zero, mas modelos gigantes como o Muse Spark (~500 GB) continuam a exigir centros de dados.`;
+        } else {
+          note.textContent = `Com ${selectedRamGb} GB+ (nível de servidor ou estação de trabalho multi-GPU), até modelos fronteira como o Muse Spark (816B, ~500 GB) cabem integralmente em memória.`;
+        }
+      }
+    }
+
+    /* =========================================================================
+       4. LABORATÓRIO DE ATENÇÃO Q, K, V (SIM 3A)
+       ========================================================================= */
+    const ATTN_TOKENS = [
+      { id: 0, text: `Jensen Huang`, role: `Sujeito 1 (anterior)` },
+      { id: 1, text: `dirige`, role: `Verbo` },
+      { id: 2, text: `a Nvidia`, role: `Organização` },
+      { id: 3, text: `e`, role: `Conjunção` },
+      { id: 4, text: `Elon Musk`, role: `Sujeito 2 (mais recente)` },
+      { id: 5, text: `dirige`, role: `Verbo` },
+      { id: 6, text: `a Tesla,`, role: `Organização` },
+      { id: 7, text: `mas`, role: `Conjunção` },
+      { id: 8, text: `ele`, role: `Pronome alvo` },
+      { id: 9, text: `também`, role: `Advérbio` },
+      { id: 10, text: `dirige`, role: `Verbo` },
+      { id: 11, text: `a SpaceX.`, role: `Organização` }
+    ];
+
+    const ATTN_PROFILES = {
+      8: {
+        query: `Sou o pronome «ele». A que pessoa referida anteriormente pertenço?`,
+        keys: [
+          { label: `Elon Musk`, pct: 81, id: 4 },
+          { label: `Jensen Huang`, pct: 14, id: 0 },
+          { label: `a Tesla,`, pct: 3, id: 6 },
+          { label: `a Nvidia`, pct: 2, id: 2 }
+        ],
+        value: `O token «Elon Musk» (que dirige a Tesla) entrega o seu vetor semântico e mistura-se no vetor de «ele» — o modelo passa a saber que «ele» = Elon Musk.`
+      },
+      11: {
+        query: `Sou «a SpaceX.». Quem é o sujeito e qual a relação com o verbo «dirige»?`,
+        keys: [
+          { label: `ele (= Elon)`, pct: 54, id: 8 },
+          { label: `dirige`, pct: 28, id: 10 },
+          { label: `a Tesla,`, pct: 12, id: 6 },
+          { label: `Elon Musk`, pct: 6, id: 4 }
+        ],
+        value: `Recebe contexto de empresa aeroespacial associada ao mesmo sujeito resolvido em «ele» (Elon Musk), ligando Tesla e SpaceX.`
+      },
+      4: {
+        query: `Sou «Elon Musk». Que papel sintático ocupo nesta segunda oração?`,
+        keys: [
+          { label: `Elon Musk`, pct: 62, id: 4 },
+          { label: `Jensen Huang`, pct: 22, id: 0 },
+          { label: `dirige`, pct: 16, id: 5 }
+        ],
+        value: `Oferece a chave «Pessoa · Sujeito mais recente» para que tokens seguintes (como o pronome «ele») o encontrem facilmente.`
+      },
+      0: {
+        query: `Sou «Jensen Huang». Como me ligo à primeira organização?`,
+        keys: [
+          { label: `Jensen Huang`, pct: 68, id: 0 },
+          { label: `a Nvidia`, pct: 20, id: 2 },
+          { label: `dirige`, pct: 12, id: 1 }
+        ],
+        value: `Mantém a associação a «Nvidia», mas perde peso face a «Elon Musk» quando surge o pronome «ele» mais adiante.`
+      }
+    };
+
+    let activeAttnId = 8;
+
+    function selectAttnToken(id) {
+      activeAttnId = id;
+      renderAttentionLab();
+    }
+
+    function renderAttentionLab() {
+      const row = document.getElementById('attn-sentence-row');
+      const qEl = document.getElementById('qkv-query-text');
+      const kEl = document.getElementById('qkv-key-bars');
+      const vEl = document.getElementById('qkv-val-text');
+
+      const profile = ATTN_PROFILES[activeAttnId] || {
+        query: `Token «${ATTN_TOKENS[activeAttnId].text}» (${ATTN_TOKENS[activeAttnId].role}): procura dependências contextuais nos tokens anteriores.`,
+        keys: [
+          { label: ATTN_TOKENS[activeAttnId].text, pct: 70, id: activeAttnId },
+          { label: `Elon Musk`, pct: 18, id: 4 },
+          { label: `Jensen Huang`, pct: 12, id: 0 }
+        ],
+        value: `Após o emparelhamento entre Query e Key, os vetores Value ponderados são somados ao vetor deste token (Add & Norm).`
+      };
+
+      const highlightedIds = profile.keys.map(function(k) { return k.id; });
+
+      if (row) {
+        let html = ``;
+        ATTN_TOKENS.forEach(function(t) {
+          let cls = ``;
+          if (t.id === activeAttnId) cls = `is-query`;
+          else if (highlightedIds.indexOf(t.id) !== -1 && t.id !== activeAttnId) cls = `is-high-key`;
+          html += `<button type="button" class="attn-tok ${cls}" onclick="selectAttnToken(${t.id})">${escapeHtml(t.text)}</button>`;
+        });
+        row.innerHTML = html;
+      }
+
+      if (qEl) qEl.textContent = profile.query;
+      if (vEl) vEl.textContent = profile.value;
+      if (kEl) {
+        let barsHtml = ``;
+        profile.keys.forEach(function(k) {
+          barsHtml += `
+            <div class="attn-bar-row">
+              <span>${escapeHtml(k.label)}</span>
+              <div class="attn-bar-track"><div class="attn-bar-fill" style="width:${k.pct}%;"></div></div>
+              <span class="num">${k.pct}%</span>
+            </div>
+          `;
+        });
+        kEl.innerHTML = barsHtml;
+      }
+    }
+
+    /* =========================================================================
+       5. PASSO A PASSO NO BLOCO TRANSFORMER (SIM 3B)
+       ========================================================================= */
+    const PIPELINE_STEPS = [
+      {
+        title: `1. Tokenização & Embedding (151 936 × 4 096)`,
+        body: `A frase entra partida em tokens (ex.: 21 tokens com formatação de chat). Cada token consulta a primeira tabela de pesos e recolhe o seu vetor inicial de 4 096 dimensões.`
+      },
+      {
+        title: `2. Steady Normalizer (1 × 4 096)`,
+        body: `Antes de multiplicar matrizes pesadas, um vetor normalizador padroniza os números do token para evitar que os valores cresçam ou encolham de forma instável.`
+      },
+      {
+        title: `3. Atenção Multi-Cabeça: Query, Key e Value (4 096 × 4 096)`,
+        body: `Em paralelo, Q, K e V permitem que cada token troque informação com tokens anteriores. Q e K passam por nova normalização antes do resultado ser somado ao token original (Add & Norm).`
+      },
+      {
+        title: `4. Feed-Forward: Gate & Widen (4 096 → 12 288 → 4 096)`,
+        body: `Depois de nova normalização, Widen expande cada token para 12 288 números para testar milhares de nuances, enquanto Gate decide em paralelo o que passa. Multiplicam-se e regressam a 4 096.`
+      },
+      {
+        title: `5. Empilhamento de 36 Blocos (ou 32 no Llama)`,
+        body: `Um único bloco não chega: Qwen 3 e DeepSeek empilham 36 blocos idênticos (o Llama usa 32), refinando o significado do token a cada paragem do túnel.`
+      },
+      {
+        title: `6. Saída: Steady Norm → Scoring → Softmax`,
+        body: `À saída do 36.º bloco, uma última normalização e a camada de Scoring atribuem uma pontuação a cada um dos ~152k tokens do vocabulário. O Softmax converte tudo em probabilidades para escolher o próximo token.`
+      }
+    ];
+
+    function selectPipelineStep(idx) {
+      document.querySelectorAll('.step-tab').forEach(function(tab) {
+        if (Number(tab.dataset.step) === idx) tab.classList.add('is-active');
+        else tab.classList.remove('is-active');
+      });
+
+      const panel = document.getElementById('pipeline-detail-panel');
+      const info = PIPELINE_STEPS[idx] || PIPELINE_STEPS[0];
+      if (panel) {
+        panel.innerHTML = `
+          <span class="label">Detalhe da Etapa</span>
+          <strong style="font-size: 1rem;">${escapeHtml(info.title)}</strong>
+          <p style="margin:0; font-size:0.9rem;">${escapeHtml(info.body)}</p>
+        `;
+      }
+
+      for (let i = 0; i < 6; i++) {
+        const g = document.getElementById(`svg-node-${i}`);
+        if (!g) continue;
+        const rect = g.querySelector('rect');
+        if (!rect) continue;
+        if (i === idx) {
+          rect.setAttribute('fill', 'var(--primary-container)');
+          rect.setAttribute('stroke', 'var(--primary)');
+          rect.setAttribute('stroke-width', '2.5');
+        } else {
+          rect.setAttribute('fill', 'var(--surface-container-low)');
+          rect.setAttribute('stroke', 'var(--outline)');
+          rect.setAttribute('stroke-width', '1.5');
+        }
+      }
+    }
+
+    /* =========================================================================
+       UTILS & INIT
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      initTunnelGrid();
+      renderSim1();
+      renderWeightMatrix();
+      renderRamTable();
+      renderAttentionLab();
+      selectPipelineStep(0);
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
