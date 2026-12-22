@@ -4,7 +4,7 @@ pubDatetime: 2026-11-18T09:00:00Z
 modDatetime: 2026-11-18T09:00:00Z
 title: "Inferência de LLMs de Pesos Abertos: Dos Pesos à Armadura de Agente"
 slug: inferencia-llm-pesos-abertos
-featured: false
+featured: true
 draft: false
 tags:
   - ia

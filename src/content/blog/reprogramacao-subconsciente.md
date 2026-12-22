@@ -4,7 +4,7 @@ pubDatetime: 2026-12-21T08:00:00Z
 modDatetime: 2026-12-21T08:00:00Z
 title: "Reprogramação Subconsciente: Porque É Que o Teu Cérebro Confia Mais na Repetição do Que em Ti"
 slug: reprogramacao-subconsciente
-featured: false
+featured: true
 draft: false
 tags:
   - identidade
