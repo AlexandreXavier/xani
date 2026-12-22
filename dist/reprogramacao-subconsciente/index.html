@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Reprogramação Subconsciente: Porque É Que o Teu Cérebro Confia Mais na Repetição do Que em Ti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* User-specified base RGB triplets */
+      --color-fill: 251, 254, 251;
+      --color-text-base: 40, 39, 40;
+      --color-accent: 0, 108, 172;
+      --color-card: 230, 230, 230;
+      --color-card-muted: 205, 205, 205;
+      --color-border: 236, 233, 233;
+
+      /* Carbon-mapped semantic tokens */
+      --background: rgb(var(--color-fill));
+      --surface-container-low: #f3f5f3;
+      --surface-container: rgb(var(--color-card));
+      --surface-container-high: rgb(var(--color-card-muted));
+
+      --on-surface: rgb(var(--color-text-base));
+      --on-surface-variant: #565456;
+
+      --outline: #767476;
+      --outline-variant: rgb(var(--color-border));
+
+      --primary: rgb(var(--color-accent));
+      --primary-hover: #005487;
+      --on-primary: rgb(var(--color-fill));
+      --primary-container: #d8ecf8;
+      --on-primary-container: rgb(var(--color-text-base));
+
+      --secondary: #565456;
+      --tertiary: #157347;
+      --positive: #157347;
+      --positive-bg: #dff2e8;
+      --warning: #9a5b00;
+      --warning-bg: #f8ecd8;
+      --error: #b81d24;
+      --error-bg: #fbe5e6;
+      --on-error: rgb(var(--color-fill));
+
+      --focus: rgb(var(--color-accent));
+
+      /* Data series */
+      --data-1: rgb(var(--color-accent));
+      --data-2: #6b7280;
+      --data-3: #157347;
+      --data-4: #9a5b00;
+      --data-context: #9ca3af;
+
+      /* Typography */
+      --font-headline: 'IBM Plex Mono', monospace;
+      --font-body: 'IBM Plex Mono', monospace;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --display-size: clamp(1.85rem, 1.25rem + 2.4vw, 3rem);
+      --headline-size: clamp(1.35rem, 1.1rem + 0.95vw, 1.85rem);
+      --subhead-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.14vw, 1.025rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --rule: 1px solid var(--outline-variant);
+      --rule-strong: 1px solid var(--on-surface);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --state-bar-pos: 3px solid var(--positive);
+      --state-bar-err: 3px solid var(--error);
+      --state-bar-info: 3px solid var(--primary);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography roles */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .display-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0;
+      max-width: 28ch;
+    }
+    .display-title strong {
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 400;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin: 0 0 var(--space-md) 0;
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+    .section-heading strong { font-weight: 700; }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    .prose {
+      max-width: 65ch;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .prose p { margin: 0; }
+
+    .lede {
+      font-size: var(--subhead-size);
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      margin: 0;
+    }
+
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* Masthead / Header */
+    .masthead {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding-bottom: var(--space-xl);
+      border-bottom: var(--rule-strong);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      padding-top: var(--space-sm);
+      border-top: var(--rule);
+    }
+    .toc-link {
+      font-size: var(--label-size);
+      text-decoration: none;
+      color: var(--on-surface-variant);
+      padding: var(--space-xs) 0;
+      border-bottom: 2px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .toc-link:hover {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Layers & Structural Cards */
+    .layer {
+      background-color: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .layer-low {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .layer .layer,
+    .layer-nested {
+      background-color: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+
+    .key-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: var(--indicator);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .stat-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .callout-strip {
+      background-color: var(--surface-container-low);
+      border-left: var(--state-bar-info);
+      padding: var(--space-md) var(--space-lg);
+      max-width: 65ch;
+    }
+    .callout-strip.is-positive { border-left: var(--state-bar-pos); }
+    .callout-strip.is-warning { border-left: 3px solid var(--warning); }
+
+    .pull-thesis {
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      line-height: 1.45;
+      border-left: var(--indicator);
+      padding-left: var(--space-lg);
+      margin: var(--space-sm) 0;
+      max-width: 58ch;
+      color: var(--on-surface);
+    }
+
+    /* Asymmetric Layouts */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .asymmetric-split {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .asymmetric-split-reverse {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .multiplier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Interactive Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      text-align: left;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+    .btn-secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--primary-container);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn-danger {
+      background-color: var(--background);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--error-bg);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* Segmented selector (not page-level tabs, inline scenario selector) */
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+    }
+    .seg-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container-high);
+    }
+    .seg-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 700;
+      border-bottom: var(--indicator);
+      background-color: var(--surface-container-low);
+    }
+
+    /* Inputs */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .field-helper {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .field-error-msg {
+      font-size: var(--label-size);
+      color: var(--error);
+      min-height: 1.2em;
+    }
+    .text-input, .select-input, .textarea-input {
+      width: 100%;
+      background-color: var(--surface-container-low);
+      border: none;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .textarea-input {
+      min-height: 84px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+    .text-input:focus, .select-input:focus, .textarea-input:focus {
+      background-color: var(--background);
+      border-bottom-color: var(--primary);
+    }
+    .text-input.is-error, .textarea-input.is-error {
+      border-bottom-color: var(--error);
+      background-color: var(--error-bg);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 36px;
+      cursor: pointer;
+    }
+
+    /* Meters & Bars */
+    .meter-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--surface-container-high);
+      position: relative;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      background-color: var(--primary);
+      transition: width var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .meter-fill.is-positive { background-color: var(--positive); }
+    .meter-fill.is-warning { background-color: var(--warning); }
+    .meter-fill.is-error { background-color: var(--error); }
+
+    /* Tables */
+    .data-table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule-strong);
+      border-bottom: var(--rule);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .data-table th {
+      background-color: var(--surface-container-high);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+    }
+    .data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+    }
+    .data-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container-low);
+    }
+
+    /* SVG diagrams */
+    .viz-frame {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .viz-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Gap Inspector Stepper */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .pipeline-node {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-top: 3px solid var(--outline);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      cursor: pointer;
+      text-align: left;
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .pipeline-node:hover {
+      background-color: var(--surface-container-high);
+    }
+    .pipeline-node.is-active {
+      border-top-color: var(--primary);
+      background-color: var(--primary-container);
+    }
+    .pipeline-node.is-warning {
+      border-top-color: var(--error);
+    }
+
+    /* Evidence & Log list */
+    .evidence-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .evidence-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-top: var(--rule);
+    }
+    .evidence-item:first-child { border-top: none; }
+
+    .status-banner {
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border-left: var(--state-bar-info);
+      font-size: var(--label-size);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .status-banner.is-success {
+      background-color: var(--positive-bg);
+      border-left: var(--state-bar-pos);
+      color: var(--on-surface);
+    }
+    .status-banner.is-error {
+      background-color: var(--error-bg);
+      border-left: var(--state-bar-err);
+      color: var(--on-surface);
+    }
+
+    /* Collapsible details */
+    details.inline-detail {
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+      padding: var(--space-sm) 0;
+      max-width: 65ch;
+    }
+    details.inline-detail summary {
+      cursor: pointer;
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+    details.inline-detail[open] summary {
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Reveal animation */
+    .reveal-section {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-section.is-pending {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .asymmetric-split,
+      .asymmetric-split-reverse,
+      .multiplier-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .pipeline-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .pipeline-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .layer, .layer-low {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="meta-strip">
+        <span class="tag-pill">Neurociência &amp; Psicologia Cognitiva</span>
+        <span class="label">11 min de leitura</span>
+        <span class="label">Edição Interativa · PT-PT</span>
+      </div>
+
+      <h1 class="display-title">
+        <strong>Reprogramação Subconsciente:</strong> Porque É Que o Teu Cérebro Confia Mais na Repetição do Que em Ti
+      </h1>
+
+      <p class="lede">
+        Não é manifestação nem força de vontade. É a mecânica física de como uma crença é gravada no sistema nervoso — e do protocolo lento, mensurável e baseado em evidências para a reescrever.
+      </p>
+
+      <nav class="toc-strip" aria-label="Secções do ensaio">
+        <a class="toc-link" href="#sec-dois-sistemas">01. Duas Mentes, Um Corpo</a>
+        <a class="toc-link" href="#sec-hebb">02. Código &amp; Regra de Hebb</a>
+        <a class="toc-link" href="#sec-mudanca">03. A Janela de 0,5s</a>
+        <a class="toc-link" href="#sec-multiplicadores">04. Quatro Alavancas Reais</a>
+        <a class="toc-link" href="#sec-oficina">05. Oficina Prática</a>
+      </nav>
+    </header>
+
+    <!-- OPENING PROSE -->
+    <section class="section-block reveal-section" aria-label="Introdução">
+      <div class="asymmetric-split">
+        <div class="prose">
+          <p>
+            Há uma versão de ti que recua antes sequer de alguém dizer algo crítico. Uma versão que sabota o que está a correr bem precisamente quando começa a resultar. Uma versão que diz «eu simplesmente não sou uma pessoa disciplinada» da mesma forma que dirias que o céu é azul — como se fosse um facto imutável do mundo, em vez de uma decisão tomada por ti há muito tempo.
+          </p>
+          <p>
+            A parte desconfortável é esta: tu não escolheste nada disto. Alguém, algo, ou uma sucessão de tardes vulgares de terça-feira na tua infância escreveu esse guião dentro de ti antes de teres ferramentas para o contestar. Desde então, tens corrido esse código em piloto automático.
+          </p>
+          <p>
+            A maioria das pessoas chama a isto «é mesmo quem eu sou». A neurociência tem um nome menos poético: <strong>programação subconsciente</strong>. Ao contrário de quase tudo o que se escreve na Internet sobre o tema, o mecanismo por detrás dela não tem nada de místico. É físico, é mensurável e pode ser alterado se compreenderes como foi construído.
+          </p>
+        </div>
+
+        <aside class="layer" aria-label="Tese central">
+          <div class="label">Princípio de Base</div>
+          <p class="pull-thesis">
+            Se um padrão foi instalado através de repetição neural física, pode ser desinstalado e reconstruído através do mesmo mecanismo.
+          </p>
+          <p class="field-helper">
+            Sem cristais, sem frequências, sem atalhos de fim de semana. Apenas engenharia biológica de repetição, estado e evidência.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 01: TWO MINDS, ONE BODY -->
+    <section id="sec-dois-sistemas" class="section-block reveal-section">
+      <h2 class="section-heading"><strong>01. Duas Mentes, Um Só Corpo</strong> — E Apenas Uma Está a Conduzir</h2>
+
+      <div class="asymmetric-split">
+        <div class="prose">
+          <p>
+            Os psicólogos descrevem há décadas a mente como operando dois sistemas em simultâneo. Existe a <strong>mente consciente</strong> — lenta, deliberada e capaz de sustentar apenas um problema real de cada vez; é a parte que está a narrar esta frase agora mesmo. E existe o <strong>subconsciente</strong>, que corre continuamente em segundo plano e trata de todo o resto: o batimento cardíaco, o equilíbrio, as reações habituais e o aperto no peito antes mesmo de processares o porquê.
+          </p>
+          <p>
+            O subconsciente não é um reino interior místico. É simplesmente todo o processo mental que decorre sem passar pela tua consciência narrativa. Estacionas em paralelo, reconheces a voz de um amigo numa sala cheia e recuas perante um ruído súbito sem consultar a mente consciente. Esse sistema é eficiente precisamente porque não pede autorização — razão pela qual é tão difícil discutir com ele quando executa um padrão que já não queres.
+          </p>
+          <p>
+            É também por isto que a força de vontade perde sempre. Podes decidir conscientemente parar de procrastinar, parar de comer em excesso ou parar de escolher relações destrutivas e, uma semana depois, apanhares-te a repetir exatamente o mesmo comportamento. Não é um defeito de carácter. É arquitetura.
+          </p>
+        </div>
+
+        <!-- Interactive Architecture Simulator -->
+        <div class="layer" id="sim-willpower">
+          <div class="label">Simulador Arquitetural</div>
+          <h3 class="subhead">Força de Vontade vs. Prensa Hidráulica</h3>
+          <p class="field-helper" style="margin-bottom: var(--space-md);">
+            Testa como o desgaste diário afeta o controlo consciente face a um circuito automático antigo.
+          </p>
+
+          <div class="field-group" style="margin-bottom: var(--space-md);">
+            <label class="field-label" for="wp-pattern">Padrão automático em disputa</label>
+            <select class="select-input" id="wp-pattern" onchange="updateWillpowerSim()">
+              <option value="procrastinacao">Procrastinação perante tarefa difícil</option>
+              <option value="critica">Defensividade imediata perante crítica</option>
+              <option value="sabotagem">Sabotagem quando algo começa a correr bem</option>
+              <option value="validacao">Procura compulsiva de aprovação externa</option>
+            </select>
+          </div>
+
+          <div class="field-group" style="margin-bottom: var(--space-md);">
+            <label class="field-label" for="wp-fatigue">
+              Fadiga, stress e carga cognitiva do dia: <span id="wp-fatigue-val">35%</span>
+            </label>
+            <input type="range" id="wp-fatigue" min="0" max="100" value="35" oninput="updateWillpowerSim()">
+            <span class="field-helper">Arrasta para simular o avançar do dia ou um pico de pressão emocional.</span>
+          </div>
+
+          <div class="card-grid" style="margin-bottom: var(--space-md);">
+            <div class="layer-nested">
+              <div class="label">Mente Consciente (Força de Vontade)</div>
+              <div class="key-value" id="wp-conscious-score">65%</div>
+              <div class="meter-track" style="margin-top: var(--space-xs);">
+                <div class="meter-fill" id="wp-conscious-bar" style="width: 65%;"></div>
+              </div>
+              <div class="field-helper" style="margin-top: var(--space-xs);" id="wp-conscious-note">
+                Capacidade disponível para travar o impulso.
+              </div>
+            </div>
+
+            <div class="layer-nested">
+              <div class="label">Prensa Automática (Subconsciente)</div>
+              <div class="key-value" id="wp-auto-score">100%</div>
+              <div class="meter-track" style="margin-top: var(--space-xs);">
+                <div class="meter-fill is-error" id="wp-auto-bar" style="width: 100%;"></div>
+              </div>
+              <div class="field-helper" style="margin-top: var(--space-xs);">
+                Não se cansa. Não precisa de pensar. Dispara.
+              </div>
+            </div>
+          </div>
+
+          <div class="status-banner" id="wp-verdict" role="status" aria-live="polite">
+            Com 35% de carga, a mente consciente ainda consegue intercetar o guião, mas exige esforço contínuo.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: WHERE THE CODE GETS WRITTEN & HEBBIAN LEARNING -->
+    <section id="sec-hebb" class="section-block reveal-section">
+      <h2 class="section-heading"><strong>02. Onde o Código É Escrito</strong> — Regra de Hebb e Neuroplasticidade</h2>
+
+      <div class="prose">
+        <p>
+          A maior parte das crenças nucleares — «não sou suficiente», «as pessoas vão-se embora», «o dinheiro é difícil de ganhar», «tenho de conquistar o amor» — foi instalada cedo, frequentemente antes de teres capacidade verbal ou crítica para as questionar. Um adulto consegue contextualizar uma experiência dolorosa e pesar provas. Uma criança absorve-a diretamente: o sistema nervoso codifica o episódio como facto absoluto, porque ainda não existe um filtro interno capaz de perguntar se aquilo é uma verdade universal ou apenas o que aconteceu num dia mau.
+        </p>
+        <p>
+          A infância é um período de plasticidade neural excecionalmente elevada. A cablagem física do cérebro é moldada em tempo real pelos estímulos repetidos, tons emocionais e mensagens de quem nos rodeia. O projeto estrutural é desenhado enquanto ainda és demasiado novo para segurar a caneta.
+        </p>
+        <p>
+          Se memorizares apenas uma frase de todo este ensaio, que seja o princípio de <strong>aprendizagem hebbiana</strong>, formulado pelo psicólogo Donald Hebb: <strong>«Neurónios que disparam em conjunto ligam-se em conjunto.»</strong> A repetição engrossa e acelera uma via física real dentro do cérebro, tal como um trilho de terra batida se transforma lentamente numa estrada pavimentada quantos mais pés o percorrerem. E cada estrada por onde deixas de caminhar acaba por ficar coberta de mato.
+        </p>
+      </div>
+
+      <!-- Interactive Hebbian Pathway Visualizer -->
+      <div class="layer" id="hebb-lab">
+        <div class="asymmetric-split-reverse">
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="label">Simulação Sináptica Interativa</div>
+            <h3 class="subhead">Trilho de Terra vs. Estrada Pavimentada</h3>
+            <p class="field-helper">
+              Simula semanas de repetições mentais e observa como o «caminho de menor resistência» muda fisicamente entre o circuito antigo e o novo.
+            </p>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-danger" onclick="stepHebb('old')">
+                <span>Repetir guião antigo (+1 semana)</span>
+              </button>
+              <button type="button" class="btn btn-primary" onclick="stepHebb('new')">
+                <span>Intercetar e praticar novo padrão (+1 semana)</span>
+              </button>
+              <button type="button" class="btn btn-ghost" onclick="resetHebb()">
+                <span>Repor linha temporal</span>
+              </button>
+            </div>
+
+            <div class="card-grid">
+              <div class="stat-tile" style="background-color: var(--background); border: var(--rule);">
+                <span class="label">Tempo Decorrido</span>
+                <span class="key-value" id="hebb-week">Semana 0</span>
+              </div>
+              <div class="stat-tile" style="background-color: var(--background); border: var(--rule);">
+                <span class="label">Via Dominante</span>
+                <span class="key-value" style="font-size: 1.2rem; font-weight: 600;" id="hebb-dominant">Guião Antigo</span>
+              </div>
+            </div>
+
+            <div class="status-banner" id="hebb-note" role="status" aria-live="polite">
+              Estado inicial: a via antiga tem anos de mielinização; a nova via é apenas um rascunho frágil.
+            </div>
+          </div>
+
+          <div class="viz-frame" style="min-height: 280px;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-sm);">
+              <span class="subhead" style="margin: 0;">Condutividade Neural por Via</span>
+              <span class="label">Espessura = Força da ligação sináptica</span>
+            </div>
+
+            <svg viewBox="0 0 560 220" role="img" aria-label="Diagrama comparativo da espessura da via neural antiga versus a nova via neural">
+              <!-- Input node -->
+              <rect x="16" y="84" width="110" height="52" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <text x="71" y="106" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface)">ESTÍMULO /</text>
+              <text x="71" y="122" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface)">GATILHO</text>
+
+              <!-- Old Pathway (Top curve) -->
+              <path id="svg-old-path" d="M 126 100 C 220 30, 330 30, 424 62" fill="none" stroke="var(--data-2)" stroke-width="14" stroke-linecap="butt"/>
+              <text id="svg-old-label" x="275" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface-variant)">
+                VIA ANTIGA («Não sou capaz») · 92% força
+              </text>
+
+              <!-- New Pathway (Bottom curve) -->
+              <path id="svg-new-path" d="M 126 120 C 220 190, 330 190, 424 158" fill="none" stroke="var(--data-1)" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="butt"/>
+              <text id="svg-new-label" x="275" y="206" text-anchor="middle" font-size="11" font-weight="600" fill="var(--primary)">
+                NOVA VIA (Evidência + Pausa) · 12% força
+              </text>
+
+              <!-- Output Old -->
+              <rect x="424" y="38" width="120" height="48" fill="var(--surface-container)" stroke="var(--data-2)" stroke-width="1.5"/>
+              <text x="484" y="59" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface)">REAÇÃO</text>
+              <text x="484" y="74" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)">Automática</text>
+
+              <!-- Output New -->
+              <rect x="424" y="134" width="120" height="48" fill="var(--primary-container)" stroke="var(--data-1)" stroke-width="1.5"/>
+              <text x="484" y="155" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface)">RESPOSTA</text>
+              <text x="484" y="170" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)">Escolhida</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="asymmetric-split">
+        <div class="prose">
+          <h3 class="subhead">Neuroplasticidade e Sobreposição entre Real e Imaginado</h3>
+          <p>
+            Durante grande parte do século XX, assumiu-se que o cérebro adulto ficava fixo após a infância. Essa ideia foi totalmente refutada: a <strong>neuroplasticidade</strong> mantém-se durante toda a vida adulta. A licença de renovação nunca expira — a maioria das pessoas simplesmente nunca entrega o pedido.
+          </p>
+          <p>
+            Além disso, estudos de neuroimagem mostram uma sobreposição significativa entre as regiões ativadas por experiências vividamente imaginadas e por experiências vividas. O cérebro trata imagens mentais intensas e carregadas de emoção como dados reais provenientes do mundo. É por isso que o ensaio mental funciona para atletas, que uma memória antiga acelera o pulso anos depois, e que passar a noite a catastrofizar drena tanta energia como um confronto real.
+          </p>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table" aria-label="Comparação entre memória explícita e memória implícita">
+            <thead>
+              <tr>
+                <th scope="col">Tipo de Memória</th>
+                <th scope="col">O Que Guarda</th>
+                <th scope="col">Efeito no Presente</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Explícita</strong></td>
+                <td>Factos, datas, palavras exatas que alguém te disse — o que conseguirias testemunhar em tribunal.</td>
+                <td>Acessível à razão; consegues analisá-la logicamente em conversa.</td>
+              </tr>
+              <tr>
+                <td><strong>Implícita</strong></td>
+                <td>Registo procedimental e emocional armazenado no corpo, em grande parte inacessível à recordação direta.</td>
+                <td>Dispara uma onda súbita de receio sem que te lembres do evento original: «sei logicamente que não faz sentido, mas continuo a senti-lo».</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: HOW ACTUAL CHANGE HAPPENS -->
+    <section id="sec-mudanca" class="section-block reveal-section">
+      <h2 class="section-heading"><strong>03. Como Acontece a Mudança Real</strong> — A Janela de Meio Segundo</h2>
+
+      <div class="prose">
+        <p>
+          A consciência tem de preceder a modificação. Não consegues editar um padrão que não vês com clareza. Na literatura clínica, o método mais consistente é desarmantemente simples: reparar no gatilho, reparar no pensamento automático que dispara em resposta e intercetar o intervalo entre estímulo e reação antes de o guião antigo terminar sozinho.
+        </p>
+        <p>
+          É nesse intervalo — o <strong>meio segundo</strong> entre o que te acontece e o que fazes habitualmente — que reside toda a mudança real. Alarga esse espaço nem que seja ligeiramente e ganhas alavancagem sobre um programa que antes te comandava por completo.
+        </p>
+        <p>
+          É também por isso que a terapia cognitivo-comportamental insiste em <strong>registos escritos de pensamentos</strong> em vez de «pensar positivo». Externalizar por escrito o gatilho, a reação automática e as provas a favor e contra obriga o sistema lento e deliberado a analisar material que, de outro modo, ficaria enterrado no processamento automático.
+        </p>
+      </div>
+
+      <!-- Interactive 0.5s Gap Inspector -->
+      <div class="layer" id="gap-inspector">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-md); margin-bottom: var(--space-md);">
+          <div>
+            <div class="label">Arquitetura de Interceção</div>
+            <h3 class="subhead" style="margin-bottom: 0;">Inspeciona o Intervalo Estímulo → Reação</h3>
+          </div>
+
+          <div class="seg-group" role="group" aria-label="Modo de resposta">
+            <button type="button" class="seg-btn is-active" id="mode-auto-btn" onclick="setGapMode('auto')">
+              Piloto Automático (Sem Pausa)
+            </button>
+            <button type="button" class="seg-btn" id="mode-intercept-btn" onclick="setGapMode('intercept')">
+              Interceção Consciente (+0,5s)
+            </button>
+          </div>
+        </div>
+
+        <div class="pipeline-grid" style="margin-bottom: var(--space-md);">
+          <button type="button" class="pipeline-node is-active" id="pipe-1" onclick="selectPipeStep(1)">
+            <span class="label">Passo 01</span>
+            <strong>Estímulo</strong>
+            <span class="field-helper" id="pipe-sub-1">E-mail crítico do gestor</span>
+          </button>
+          <button type="button" class="pipeline-node" id="pipe-2" onclick="selectPipeStep(2)">
+            <span class="label">Passo 02</span>
+            <strong>Disparo Automático</strong>
+            <span class="field-helper" id="pipe-sub-2">«Vou ser despedido / falho sempre»</span>
+          </button>
+          <button type="button" class="pipeline-node" id="pipe-3" onclick="selectPipeStep(3)">
+            <span class="label">Passo 03</span>
+            <strong id="pipe-title-3">Intervalo Ignorado</strong>
+            <span class="field-helper" id="pipe-sub-3">0 ms de pausa crítica</span>
+          </button>
+          <button type="button" class="pipeline-node" id="pipe-4" onclick="selectPipeStep(4)">
+            <span class="label">Passo 04</span>
+            <strong id="pipe-title-4">Reação Habitual</strong>
+            <span class="field-helper" id="pipe-sub-4">Evitar abrir ou responder na defensiva</span>
+          </button>
+        </div>
+
+        <div class="layer-nested" id="pipe-detail" role="region" aria-live="polite">
+          <div class="label" id="pipe-detail-tag">Fase 01 · Piloto Automático</div>
+          <p style="margin: var(--space-xs) 0 0 0;" id="pipe-detail-text">
+            O evento externo entra pelos sentidos. Antes mesmo de leres o conteúdo completo, o sistema implícito compara o tom da mensagem com registos emocionais antigos de rejeição ou reprovação.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: THE FOUR BIOLOGICAL LEVERS -->
+    <section id="sec-multiplicadores" class="section-block reveal-section">
+      <h2 class="section-heading"><strong>04. As Quatro Alavancas Biológicas</strong> da Consolidação</h2>
+
+      <div class="multiplier-grid">
+        <article class="key-tile">
+          <span class="label">Alavanca 01 · Sistema Preditivo</span>
+          <h3 class="subhead">A Identidade Vence o Comportamento</h3>
+          <p style="margin: 0;">
+            A ciência cognitiva descreve o cérebro como uma máquina de previsões. Se no fundo ainda acreditas que «não sou disciplinado», o subconsciente filtra a realidade para confirmar essa previsão, fazendo-te voltar à estaca zero após três semanas de esforço forçado. Muda a identidade subjacente e o comportamento deixa de parecer uma luta diária.
+          </p>
+        </article>
+
+        <article class="key-tile">
+          <span class="label">Alavanca 02 · Neurofisiologia</span>
+          <h3 class="subhead">O Estado Importa Mais do Que Pensas</h3>
+          <p style="margin: 0;">
+            O cérebro não aceita novos inputs por igual a toda a hora. Estados de relaxamento profundo, atenção focada e menor vigilância analítica — como na meditação, auto-hipnose clínica ou nos minutos sonolentos antes de dormir — baixam o filtro crítico e permitem que uma nova associação entre sem o debate constante da mente analítica.
+          </p>
+        </article>
+
+        <article class="key-tile">
+          <span class="label">Alavanca 03 · Consolidação</span>
+          <h3 class="subhead">A Emoção É a Tinta, Não Apenas a Caneta</h3>
+          <p style="margin: 0;">
+            Uma frase repetida de forma neutra quase não deixa marca. Um comentário humilhante ou um momento de medo intenso grava-se numa única exposição porque a ativação emocional amplifica a consolidação da memória. Acompanhar a nova crença de alívio, orgulho ou convicção genuína combate fogo com um fogo mais deliberado.
+          </p>
+        </article>
+
+        <article class="key-tile">
+          <span class="label">Alavanca 04 · Detetor de Erro</span>
+          <h3 class="subhead">A Evidência Vence a Afirmação</h3>
+          <p style="margin: 0;">
+            Repetir «eu sou confiante» ao espelho quando a tua experiência vivida diz o contrário sai pela culatra: o cérebro compara a frase com o banco interno de memórias e sinaliza-a como falsa no instante em que a dizes. Dez memórias concretas de ocasiões em que foste capaz, corajoso ou amado reescrevem mais do que cem repetições vazias.
+          </p>
+        </article>
+      </div>
+
+      <!-- Evidence vs Affirmation Interactive Checker -->
+      <div class="layer-low" id="evidence-tester">
+        <div class="asymmetric-split">
+          <div>
+            <div class="label">Experiência Controlada · Alavanca 04</div>
+            <h3 class="subhead">Porque Falha a Afirmação Oca — E Como a Evidência Convence o Cérebro</h3>
+            <p class="field-helper" style="margin-bottom: var(--space-md);">
+              Ajusta quantas memórias concretas acompanham a tua nova crença e observa a resposta do sistema de previsão do cérebro.
+            </p>
+
+            <div class="field-group" style="margin-bottom: var(--space-md);">
+              <label class="field-label" for="ev-count-slider">
+                Provas concretas associadas à crença: <strong id="ev-count-label">0 memórias (Afirmação oca)</strong>
+              </label>
+              <input type="range" id="ev-count-slider" min="0" max="10" value="0" oninput="updateEvidenceMeter(this.value)">
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost" onclick="setEvidencePreset(0)">Testar 0 provas (Espelho)</button>
+              <button type="button" class="btn btn-secondary" onclick="setEvidencePreset(4)">Testar 4 provas</button>
+              <button type="button" class="btn btn-primary" onclick="setEvidencePreset(10)">Testar 10 provas concretas</button>
+            </div>
+          </div>
+
+          <div class="layer" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div class="label">Avaliação do Banco de Evidências</div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+              <span>Aceitação pelo sistema preditivo</span>
+              <strong class="key-value" style="font-size: 1.6rem;" id="ev-credibility-pct">8%</strong>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill is-error" id="ev-credibility-bar" style="width: 8%;"></div>
+            </div>
+            <div class="status-banner is-error" id="ev-diagnosis" role="status" aria-live="polite">
+              Rejeição imediata: o cérebro deteta discrepância entre «sou capaz» e zero registos evocados, reforçando a dúvida.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: THE PRACTICAL PROTOCOL WORKBENCH (PERSISTENT) -->
+    <section id="sec-oficina" class="section-block reveal-section">
+      <h2 class="section-heading"><strong>05. O Protocolo Real</strong> — Oficina Pessoal de Reprogramação</h2>
+
+      <div class="asymmetric-split">
+        <div class="prose">
+          <p>
+            Retira a linguagem de marketing e o protocolo real é quase aborrecido de tão simples. Uma mudança estrutural de crença demora geralmente <strong>semanas de prática consistente</strong> — não um fim de semana e certamente não um único vídeo. Não instalaste o padrão antigo numa tarde; desinstalá-lo obedece exatamente às mesmas regras físicas.
+          </p>
+          <p>
+            A vantagem escondida nessa frustração é que o horizonte é finito e conhecível: não é uma espera vaga de que o sentimento desapareça sozinho. É um processo com início, método e fim previsível, desde que faças as repetições.
+          </p>
+        </div>
+
+        <aside class="callout-strip">
+          <div class="label">Resumo dos 5 Passos</div>
+          <ol style="margin: var(--space-xs) 0 0 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: var(--space-xs); font-size: 0.9rem;">
+            <li>Identifica a frase literal da crença automática.</li>
+            <li>Apanha o momento em que dispara e dá-lhe nome antes de reagir.</li>
+            <li>Constrói um caso escrito de 10 evidências para a nova crença.</li>
+            <li>Ensaia a nova crença com emoção genuína num estado calmo.</li>
+            <li>Repete numa agenda diária durante semanas, não dias.</li>
+          </ol>
+        </aside>
+      </div>
+
+      <!-- Persistent Workbench -->
+      <div class="layer" id="workbench">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); padding-bottom: var(--space-md); border-bottom: var(--rule);">
+          <div>
+            <div class="label">Caderno de Reprogramação · Guardado Automaticamente</div>
+            <h3 class="subhead" style="margin: 0;">Constrói o Teu Caso de Evidências e Registo Diário</h3>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" onclick="exportProtocol()">
+              <span>Exportar Plano (.txt)</span>
+            </button>
+            <button type="button" class="btn btn-danger" id="btn-reset-workbench" onclick="handleResetWorkbench(this)">
+              <span>Limpar Oficina</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Example presets from source -->
+        <div style="margin: var(--space-md) 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm);">
+          <span class="label">Exemplos ilustrativos do texto (opcional):</span>
+          <button type="button" class="btn btn-ghost" onclick="loadExamplePreset('disciplina')">«Não sou disciplinado»</button>
+          <button type="button" class="btn btn-ghost" onclick="loadExamplePreset('suficiente')">«Não sou suficiente»</button>
+          <button type="button" class="btn btn-ghost" onclick="loadExamplePreset('amor')">«Tenho de merecer amor»</button>
+        </div>
+
+        <div id="wb-status-msg" class="status-banner" style="margin-bottom: var(--space-md); display: none;" role="status" aria-live="polite"></div>
+
+        <!-- Step 1 & 2 Form -->
+        <div class="asymmetric-split" style="margin-bottom: var(--space-lg);">
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="wb-old-belief">1. Frase literal da crença automática (não apenas um sentimento vago)</label>
+              <input type="text" class="text-input" id="wb-old-belief" placeholder="Ex.: «Eu simplesmente não sou uma pessoa disciplinada»" oninput="saveProtocolFields()">
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="wb-trigger">2. Gatilho e sinal de interceção na janela de 0,5s</label>
+              <input type="text" class="text-input" id="wb-trigger" placeholder="Ex.: Quando adio uma tarefa difícil, paro 5 segundos e digo: «Isto é o guião antigo»" oninput="saveProtocolFields()">
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="wb-new-belief">3. Nova crença-alvo (identidade a instalar)</label>
+              <input type="text" class="text-input" id="wb-new-belief" placeholder="Ex.: «Sou alguém que cumpre os compromissos pequenos mesmo sem motivação»" oninput="saveProtocolFields()">
+            </div>
+          </div>
+
+          <!-- Progress Metrics -->
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="card-grid">
+              <div class="stat-tile" style="background-color: var(--background); border: var(--rule);">
+                <span class="label">Banco de Evidências</span>
+                <span class="key-value" id="wb-ev-count">0 / 10</span>
+                <div class="meter-track" style="margin-top: var(--space-xs);">
+                  <div class="meter-fill" id="wb-ev-bar" style="width: 0%;"></div>
+                </div>
+                <span class="field-helper">Meta: 10 memórias concretas</span>
+              </div>
+
+              <div class="stat-tile" style="background-color: var(--background); border: var(--rule);">
+                <span class="label">Repetições (Estado Calmo)</span>
+                <span class="key-value" id="wb-rep-count">0</span>
+                <div class="meter-track" style="margin-top: var(--space-xs);">
+                  <div class="meter-fill is-positive" id="wb-rep-bar" style="width: 0%;"></div>
+                </div>
+                <span class="field-helper">Meta de 6 semanas: 42 sessões</span>
+              </div>
+            </div>
+
+            <!-- Log repetition control -->
+            <div class="layer-nested" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+              <span class="label">Registar Sessão de Repetição Consciente</span>
+              <div class="field-group">
+                <label class="field-label" for="wb-rep-state">Estado fisiológico e emocional da sessão</label>
+                <select class="select-input" id="wb-rep-state">
+                  <option value="calmo-emocao">Estado calmo / pré-sono + emoção genuína sentida</option>
+                  <option value="foco-respiracao">Após respiração / meditação + ensaio vívido</option>
+                  <option value="intercecao-dia">Interceção em tempo real durante o dia</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="logRepetition()">
+                <span>Registar 1 Repetição Hoje</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Concrete Evidence Bank -->
+        <div class="layer-low" style="border-top: var(--rule-strong);">
+          <h4 class="subhead">4. Banco de Evidências Concretas</h4>
+          <p class="field-helper" style="margin-bottom: var(--space-md);">
+            Adiciona momentos reais e específicos do teu passado em que já demonstraste a qualidade da nova crença. Sem generalidades.
+          </p>
+
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm); align-items: end; margin-bottom: var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="wb-new-evidence">Nova memória concreta de suporte</label>
+              <input type="text" class="text-input" id="wb-new-evidence" placeholder="Ex.: Em março terminei o relatório mesmo estando exausto antes do prazo.">
+              <span class="field-error-msg" id="wb-evidence-error"></span>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="addEvidenceItem()">
+              <span>Adicionar Prova</span>
+            </button>
+          </div>
+
+          <div id="wb-evidence-empty" class="callout-strip" style="max-width: none;">
+            <strong>Banco ainda vazio.</strong> Escreve a tua primeira prova concreta acima ou carrega um dos exemplos ilustrativos para veres como estruturar o caso de evidências.
+          </div>
+
+          <ul class="evidence-list" id="wb-evidence-list" aria-label="Lista de evidências concretas"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONCLUSION & SOURCE NOTE -->
+    <section class="section-block reveal-section" aria-label="Conclusão">
+      <div class="asymmetric-split">
+        <div class="prose">
+          <h2 class="section-heading"><strong>Foste Construído por Repetição.</strong> Agora Usa-a de Propósito.</h2>
+          <p>
+            Há aqui uma verdade desconfortável e uma verdade libertadora — e são exatamente o mesmo facto dito de duas maneiras. Desconfortável, porque significa que ninguém vem salvar-te da programação antiga: tens mesmo de fazer as repetições. Libertadora, porque significa que o processo não é misterioso, não está reservado a quem tem um dom raro de autoconhecimento e não é permanente apenas por ser antigo.
+          </p>
+          <p>
+            O teu cérebro tem estado a ouvir-te toda a vida, a tirar apontamentos literais de tudo o que repetiste vezes suficientes para contar. Continua a ouvir-te agora, neste exato momento. A única pergunta real que resta é o que lhe vais dizer a seguir — e se o vais repetir vezes suficientes para que ele finalmente acredite em ti.
+          </p>
+        </div>
+
+        <aside class="layer-low" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+          <div class="label">Nota de Fonte</div>
+          <p class="field-helper" style="margin: 0;">
+            Ensaio adaptado e estruturado a partir da nota guardada <em>«Subconscious Reprogramming: Why Your Brain Trusts Repetition More Than You»</em>, integrando os mecanismos descritos de aprendizagem hebbiana, neuroplasticidade adulta, memória implícita vs. explícita, registo cognitivo de pensamentos e modelos preditivos de identidade.
+          </p>
+          <details class="inline-detail">
+            <summary>Critérios do modelo interativo</summary>
+            <p class="field-helper" style="margin: 0;">
+              Os valores apresentados nos simuladores (força de vontade, espessura hebbiana e aceitação de evidências) são representações qualitativas e pedagógicas destinadas a tornar visíveis os mecanismos descritos no texto fonte; o progresso pessoal de 42 sessões reflete uma referência prática de 6 semanas de prática diária.
+            </p>
+          </details>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    /* =====================================================================
+       STATE & PERSISTENCE (notebookAppApi)
+       ===================================================================== */
+    const DEFAULT_STATE = {
+      oldBelief: ``,
+      trigger: ``,
+      newBelief: ``,
+      evidences: [],
+      repetitions: [],
+      isExampleLoaded: false
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    const EXAMPLE_PRESETS = {
+      disciplina: {
+        oldBelief: `«Eu simplesmente não sou uma pessoa disciplinada»`,
+        trigger: `Quando adio uma tarefa importante por desconforto, paro 5s e nomeio: «Isto é o circuito automático de fuga, não quem eu sou.»`,
+        newBelief: `«Sou alguém que executa o primeiro passo pequeno mesmo sem vontade inicial»`,
+        evidences: [
+          `Entreguei o projeto de trabalho no prazo apesar de uma semana difícil.`,
+          `Mantive as caminhadas matinais 3 vezes por semana durante um mês inteiro.`,
+          `Organizei a documentação fiscal sem esperar pelo último dia.`
+        ]
+      },
+      suficiente: {
+        oldBelief: `«Não sou suficiente para merecer este lugar»`,
+        trigger: `Quando recebo silêncio ou uma observação neutra, pauso antes de assumir rejeição e escrevo os factos reais da situação.`,
+        newBelief: `«O meu valor e competência são demonstrados pelo meu trabalho consistente, não por um comentário isolado»`,
+        evidences: [
+          `Fui escolhido entre vários candidatos para liderar aquela apresentação.`,
+          `Resolvi um problema urgente de um colega quando ninguém sabia como avançar.`,
+          `Recebi agradecimento genuíno pelo cuidado que coloquei num detalhe difícil.`
+        ]
+      },
+      amor: {
+        oldBelief: `«Tenho de conquistar o amor através de esforço constante»`,
+        trigger: `Quando sinto impulso de dizer sim a tudo por medo de desagradar, respiro 5s e verifico se estou a agir por escolha ou por medo.`,
+        newBelief: `«Relações saudáveis permitem limites claros sem perda de afeto»`,
+        evidences: [
+          `Disse não a um pedido excessivo e o meu amigo respeitou o limite com naturalidade.`,
+          `Partilhei uma vulnerabilidade honesta e fui ouvido sem julgamento.`,
+          `Fui apoiado num momento em que não tinha nada produtivo para oferecer.`
+        ]
+      }
+    };
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          showWorkbenchMessage(`Não foi possível guardar o estado nesta sessão.`, true);
+        }
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = {
+              oldBelief: typeof saved.oldBelief === 'string' ? saved.oldBelief : ``,
+              trigger: typeof saved.trigger === 'string' ? saved.trigger : ``,
+              newBelief: typeof saved.newBelief === 'string' ? saved.newBelief : ``,
+              evidences: Array.isArray(saved.evidences) ? saved.evidences : [],
+              repetitions: Array.isArray(saved.repetitions) ? saved.repetitions : [],
+              isExampleLoaded: Boolean(saved.isExampleLoaded)
+            };
+          }
+        } catch (err) {
+          /* Fallback to clean empty state */
+        }
+      }
+
+      renderWorkbench();
+      updateWillpowerSim();
+      renderHebbViz();
+      renderGapInspector();
+      updateEvidenceMeter(0);
+
+      setupRevealObserver();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    /* =====================================================================
+       SECTION 01: WILLPOWER VS HYDRAULIC PRESS
+       ===================================================================== */
+    const PATTERN_NOTES = {
+      procrastinacao: {
+        high: `Com pouca fadiga, consegues iniciar a tarefa em blocos de 15 minutos, mas cada interrupção reabre o guião de adiamento.`,
+        mid: `A fadiga começa a esgotar o córtex pré-frontal: a mente racional negocia («faço amanhã») para aliviar a pressão imediata.`,
+        low: `A força de vontade esgotou-se. A prensa hidráulica dispara automaticamente para o alívio imediato sem pedir autorização.`
+      },
+      critica: {
+        high: `Consegues notar o aperto no peito e responder com curiosidade antes de assumir uma postura defensiva.`,
+        mid: `Sob pressão moderada, o tempo de reação encurta e o tom defensivo surge antes de terminares a leitura da crítica.`,
+        low: `Sob fadiga extrema, o reflexo implícito de ameaça assume o comando em milissegundos.`
+      },
+      sabotagem: {
+        high: `Identificas o desconforto de estar a correr bem e manténs a rotina sem procurar problemas artificiais.`,
+        mid: `O cérebro preditivo estranha o sucesso e começa a gerar micro-dúvidas para regressar ao território conhecido.`,
+        low: `O padrão antigo vence por desgaste: tomas uma decisão impulsiva que repõe o nível antigo de familiaridade.`
+      },
+      validacao: {
+        high: `Consegues sustentar a tua própria avaliação mesmo quando falta resposta imediata externa.`,
+        mid: `A incerteza pesa mais; verificas mensagens ou procuras sinais de aprovação para acalmar o sistema.`,
+        low: `Sem reserva consciente, cedes aos pedidos dos outros apenas para evitar o desconforto do conflito.`
+      }
+    };
+
+    function updateWillpowerSim() {
+      const patternEl = document.getElementById('wp-pattern');
+      const fatigueEl = document.getElementById('wp-fatigue');
+      const fatigueValEl = document.getElementById('wp-fatigue-val');
+      const consciousScoreEl = document.getElementById('wp-conscious-score');
+      const consciousBarEl = document.getElementById('wp-conscious-bar');
+      const consciousNoteEl = document.getElementById('wp-conscious-note');
+      const verdictEl = document.getElementById('wp-verdict');
+
+      if (!patternEl || !fatigueEl || !fatigueValEl || !consciousScoreEl || !consciousBarEl || !verdictEl) return;
+
+      const fatigue = Number(fatigueEl.value);
+      const conscious = Math.max(5, 100 - fatigue);
+      const patternKey = patternEl.value;
+      const notes = PATTERN_NOTES[patternKey] || PATTERN_NOTES.procrastinacao;
+
+      fatigueValEl.textContent = `${fatigue}%`;
+      consciousScoreEl.textContent = `${conscious}%`;
+      consciousBarEl.style.width = `${conscious}%`;
+
+      consciousBarEl.classList.remove('is-positive', 'is-warning', 'is-error');
+      verdictEl.classList.remove('is-success', 'is-error');
+
+      if (conscious >= 65) {
+        consciousBarEl.classList.add('is-positive');
+        if (consciousNoteEl) consciousNoteEl.textContent = `Reserva elevada, mas dependente de energia limitada.`;
+        verdictEl.textContent = notes.high;
+        verdictEl.classList.add('is-success');
+      } else if (conscious >= 35) {
+        consciousBarEl.classList.add('is-warning');
+        if (consciousNoteEl) consciousNoteEl.textContent = `Reserva em queda — vulnerável a gatilhos súbitos.`;
+        verdictEl.textContent = notes.mid;
+      } else {
+        consciousBarEl.classList.add('is-error');
+        if (consciousNoteEl) consciousNoteEl.textContent = `Sistema consciente exausto; comando entregue ao hábito.`;
+        verdictEl.textContent = notes.low;
+        verdictEl.classList.add('is-error');
+      }
+    }
+
+    /* =====================================================================
+       SECTION 02: HEBBIAN PATHWAY SIMULATOR
+       ===================================================================== */
+    let hebbState = {
+      week: 0,
+      oldStrength: 92,
+      newStrength: 12
+    };
+
+    function stepHebb(choice) {
+      hebbState.week += 1;
+      if (choice === 'old') {
+        hebbState.oldStrength = Math.min(99, hebbState.oldStrength + 4);
+        hebbState.newStrength = Math.max(8, hebbState.newStrength - 5);
+      } else {
+        hebbState.newStrength = Math.min(96, hebbState.newStrength + 12);
+        hebbState.oldStrength = Math.max(18, hebbState.oldStrength - 9);
+      }
+      renderHebbViz(choice);
+    }
+
+    function resetHebb() {
+      hebbState = { week: 0, oldStrength: 92, newStrength: 12 };
+      renderHebbViz();
+    }
+
+    function renderHebbViz(lastChoice) {
+      const weekEl = document.getElementById('hebb-week');
+      const domEl = document.getElementById('hebb-dominant');
+      const noteEl = document.getElementById('hebb-note');
+      const oldPath = document.getElementById('svg-old-path');
+      const newPath = document.getElementById('svg-new-path');
+      const oldLabel = document.getElementById('svg-old-label');
+      const newLabel = document.getElementById('svg-new-label');
+
+      if (!weekEl || !domEl || !noteEl || !oldPath || !newPath || !oldLabel || !newLabel) return;
+
+      weekEl.textContent = `Semana ${hebbState.week}`;
+      const oldW = Math.max(2, (hebbState.oldStrength / 100) * 16);
+      const newW = Math.max(2, (hebbState.newStrength / 100) * 16);
+
+      oldPath.setAttribute('stroke-width', oldW.toFixed(1));
+      newPath.setAttribute('stroke-width', newW.toFixed(1));
+
+      if (hebbState.newStrength >= 35) {
+        newPath.removeAttribute('stroke-dasharray');
+      } else {
+        newPath.setAttribute('stroke-dasharray', '4 4');
+      }
+
+      if (hebbState.oldStrength < 35) {
+        oldPath.setAttribute('stroke-dasharray', '5 4');
+      } else {
+        oldPath.removeAttribute('stroke-dasharray');
+      }
+
+      oldLabel.textContent = `VIA ANTIGA («Não sou capaz») · ${hebbState.oldStrength}% força`;
+      newLabel.textContent = `NOVA VIA (Evidência + Pausa) · ${hebbState.newStrength}% força`;
+
+      const isNewDominant = hebbState.newStrength > hebbState.oldStrength;
+      domEl.textContent = isNewDominant ? `Nova Via Escolhida` : `Guião Antigo`;
+
+      noteEl.classList.remove('is-success', 'is-error');
+      if (hebbState.week === 0) {
+        noteEl.textContent = `Estado inicial: a via antiga tem anos de mielinização; a nova via é apenas um rascunho frágil.`;
+      } else if (isNewDominant) {
+        noteEl.classList.add('is-success');
+        noteEl.textContent = `Ponto de viragem atingido: a nova via tornou-se o caminho de menor resistência e o trilho antigo começou a perder espessura por desuso.`;
+      } else if (lastChoice === 'new') {
+        noteEl.textContent = `Cada semana de interceção consciente engrossa a nova ligação sináptica enquanto enfraquece gradualmente a antiga.`;
+      } else {
+        noteEl.classList.add('is-error');
+        noteEl.textContent = `Ao repetir o pensamento antigo sem o intercetar, pavimentaste ainda mais a estrada habitual.`;
+      }
+    }
+
+    /* =====================================================================
+       SECTION 03: 0.5s GAP INSPECTOR
+       ===================================================================== */
+    let gapMode = 'auto';
+    let gapStep = 1;
+
+    const GAP_DATA = {
+      auto: {
+        title3: `Intervalo Ignorado`,
+        sub3: `0 ms de pausa crítica`,
+        title4: `Reação Habitual`,
+        sub4: `Evitar abrir ou responder na defensiva`,
+        steps: {
+          1: { tag: `Passo 01 · Piloto Automático`, text: `O evento externo entra pelos sentidos. Antes mesmo de leres o texto completo, a memória implícita compara o tom da mensagem com registos emocionais antigos de crítica.` },
+          2: { tag: `Passo 02 · Disparo Automático`, text: `A ligação hebbiana antiga dispara em milissegundos: «Vou ser despedido, eu estrago sempre tudo», acompanhada de aperto imediato no peito.` },
+          3: { tag: `Passo 03 · Intervalo Ignorado`, text: `Não há separação entre o pensamento automático e o «eu». A mente consciente aceita o pensamento como um facto imediato em vez de um evento neural.` },
+          4: { tag: `Passo 04 · Confirmação do Guião`, text: `Adias a resposta ou respondes com defensividade. Esse comportamento alivia a tensão por minutos, mas reforça fisicamente a crença antiga para a próxima vez.` }
+        }
+      },
+      intercept: {
+        title3: `Pausa + Registo Escrito`,
+        sub3: `Janela alargada (+0,5s a 2 min)`,
+        title4: `Resposta Escolhida`,
+        sub4: `Analisar factos e agir com clareza`,
+        steps: {
+          1: { tag: `Passo 01 · Interceção Consciente`, text: `O mesmo estímulo acontece, mas notas o sinal físico no corpo (tensão nos ombros ou aperto no peito) como um alarme de que um programa antigo vai arrancar.` },
+          2: { tag: `Passo 02 · Nomear o Pensamento`, text: `Em vez de acreditar no guião, dizes literalmente: «Estou a ter o pensamento automático de que vou falhar.» Nomear ativa o córtex deliberado.` },
+          3: { tag: `Passo 03 · Registo e Prova Real`, text: `Externalizas num registo escrito: qual foi o gatilho, o que o pensamento previu e que evidências concretas existem a favor e contra essa previsão.` },
+          4: { tag: `Passo 04 · Nova Ligação Hebbiana`, text: `Respondes de forma calma e objetiva ao e-mail. Acabaste de caminhar fora do trilho antigo — e de dar ao cérebro uma nova evidência real.` }
+        }
+      }
+    };
+
+    function setGapMode(mode) {
+      gapMode = mode;
+      renderGapInspector();
+    }
+
+    function selectPipeStep(step) {
+      gapStep = step;
+      renderGapInspector();
+    }
+
+    function renderGapInspector() {
+      const btnAuto = document.getElementById('mode-auto-btn');
+      const btnIntercept = document.getElementById('mode-intercept-btn');
+      const title3 = document.getElementById('pipe-title-3');
+      const sub3 = document.getElementById('pipe-sub-3');
+      const title4 = document.getElementById('pipe-title-4');
+      const sub4 = document.getElementById('pipe-sub-4');
+      const detailTag = document.getElementById('pipe-detail-tag');
+      const detailText = document.getElementById('pipe-detail-text');
+
+      if (!btnAuto || !btnIntercept || !title3 || !sub3 || !title4 || !sub4 || !detailTag || !detailText) return;
+
+      btnAuto.classList.toggle('is-active', gapMode === 'auto');
+      btnIntercept.classList.toggle('is-active', gapMode === 'intercept');
+
+      const data = GAP_DATA[gapMode];
+      title3.textContent = data.title3;
+      sub3.textContent = data.sub3;
+      title4.textContent = data.title4;
+      sub4.textContent = data.sub4;
+
+      for (let i = 1; i <= 4; i++) {
+        const node = document.getElementById(`pipe-${i}`);
+        if (!node) continue;
+        node.classList.toggle('is-active', i === gapStep);
+        node.classList.toggle('is-warning', gapMode === 'auto' && (i === 3 || i === 4));
+      }
+
+      const stepInfo = data.steps[gapStep];
+      detailTag.textContent = stepInfo.tag;
+      detailText.textContent = stepInfo.text;
+    }
+
+    /* =====================================================================
+       SECTION 04: EVIDENCE VS AFFIRMATION TESTER
+       ===================================================================== */
+    function setEvidencePreset(val) {
+      const slider = document.getElementById('ev-count-slider');
+      if (slider) slider.value = val;
+      updateEvidenceMeter(val);
+    }
+
+    function updateEvidenceMeter(rawVal) {
+      const count = Number(rawVal);
+      const labelEl = document.getElementById('ev-count-label');
+      const pctEl = document.getElementById('ev-credibility-pct');
+      const barEl = document.getElementById('ev-credibility-bar');
+      const diagEl = document.getElementById('ev-diagnosis');
+
+      if (!labelEl || !pctEl || !barEl || !diagEl) return;
+
+      const pct = Math.min(95, 8 + count * 8 + (count >= 8 ? 7 : 0));
+      labelEl.textContent = count === 0
+        ? `0 memórias (Afirmação oca)`
+        : count === 1
+          ? `1 memória concreta`
+          : `${count} memórias concretas`;
+
+      pctEl.textContent = `${pct}%`;
+      barEl.style.width = `${pct}%`;
+
+      barEl.classList.remove('is-positive', 'is-warning', 'is-error');
+      diagEl.classList.remove('is-success', 'is-error');
+
+      if (count <= 1) {
+        barEl.classList.add('is-error');
+        diagEl.classList.add('is-error');
+        diagEl.textContent = `Rejeição imediata: o cérebro compara a frase com o banco de evidências e sinaliza incongruência, reforçando o ceticismo interno.`;
+      } else if (count < 7) {
+        barEl.classList.add('is-warning');
+        diagEl.textContent = `Credibilidade em transição: existem factos reais que contrariam a crença antiga, mas o banco antigo ainda tem mais peso estatístico.`;
+      } else {
+        barEl.classList.add('is-positive');
+        diagEl.classList.add('is-success');
+        diagEl.textContent = `Caso persuasivo: um cérebro que funciona por reconhecimento de padrões já não consegue descartar a nova identidade como falsa.`;
+      }
+    }
+
+    /* =====================================================================
+       SECTION 05: PERSISTENT WORKBENCH
+       ===================================================================== */
+    function showWorkbenchMessage(msg, isError) {
+      const el = document.getElementById('wb-status-msg');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'flex';
+      el.classList.remove('is-success', 'is-error');
+      if (isError) el.classList.add('is-error');
+      else el.classList.add('is-success');
+    }
+
+    function saveProtocolFields() {
+      const oldEl = document.getElementById('wb-old-belief');
+      const trigEl = document.getElementById('wb-trigger');
+      const newEl = document.getElementById('wb-new-belief');
+
+      if (oldEl) appState.oldBelief = oldEl.value;
+      if (trigEl) appState.trigger = trigEl.value;
+      if (newEl) appState.newBelief = newEl.value;
+
+      persistState();
+    }
+
+    function loadExamplePreset(key) {
+      const preset = EXAMPLE_PRESETS[key];
+      if (!preset) return;
+      appState.oldBelief = preset.oldBelief;
+      appState.trigger = preset.trigger;
+      appState.newBelief = preset.newBelief;
+      appState.evidences = preset.evidences.map((text, idx) => ({
+        id: `ex-${Date.now()}-${idx}`,
+        text: text
+      }));
+      appState.isExampleLoaded = true;
+      renderWorkbench();
+      persistState();
+      showWorkbenchMessage(`Exemplo ilustrativo carregado. Edita os campos ou adiciona as tuas próprias evidências reais.`, false);
+    }
+
+    function addEvidenceItem() {
+      const input = document.getElementById('wb-new-evidence');
+      const errEl = document.getElementById('wb-evidence-error');
+      if (!input || !errEl) return;
+
+      const text = input.value.trim();
+      if (text.length < 8) {
+        input.classList.add('is-error');
+        errEl.textContent = `Escreve uma memória específica com pelo menos 8 carateres (ex.: onde, quando e o que fizeste).`;
+        input.focus();
+        return;
+      }
+
+      input.classList.remove('is-error');
+      errEl.textContent = ``;
+
+      appState.evidences.unshift({
+        id: `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        text: text
+      });
+      input.value = ``;
+      renderWorkbench();
+      persistState();
+      showWorkbenchMessage(`Evidência concreta adicionada ao banco.`, false);
+    }
+
+    function removeEvidenceItem(id) {
+      appState.evidences = appState.evidences.filter(item => item.id !== id);
+      renderWorkbench();
+      persistState();
+    }
+
+    function logRepetition() {
+      const stateSelect = document.getElementById('wb-rep-state');
+      const stateLabel = stateSelect ? stateSelect.options[stateSelect.selectedIndex].text : `Estado calmo`;
+      appState.repetitions.unshift({
+        id: `rep-${Date.now()}`,
+        mode: stateLabel,
+        date: new Date().toLocaleDateString('pt-PT')
+      });
+      renderWorkbench();
+      persistState();
+      showWorkbenchMessage(`Repetição registada (${stateLabel}). Total acumulado: ${appState.repetitions.length}.`, false);
+    }
+
+    function handleResetWorkbench(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Confirmar limpeza total`;
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = `Limpar Oficina`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Limpar Oficina`;
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      renderWorkbench();
+      persistState();
+      showWorkbenchMessage(`Oficina limpa. Podes começar um novo protocolo do zero.`, false);
+    }
+
+    function exportProtocol() {
+      const lines = [
+        `PROTOCOLO PESSOAL DE REPROGRAMAÇÃO SUBCONSCIENTE`,
+        `Data de exportação: ${new Date().toLocaleDateString('pt-PT')}`,
+        `------------------------------------------------------------`,
+        `1. Crença automática antiga: ${appState.oldBelief || '(por preencher)'}`,
+        `2. Gatilho e sinal de interceção: ${appState.trigger || '(por preencher)'}`,
+        `3. Nova crença-alvo: ${appState.newBelief || '(por preencher)'}`,
+        ``,
+        `4. Banco de Evidências Concretas (${appState.evidences.length}/10):`,
+        ...(appState.evidences.length > 0
+          ? appState.evidences.map((ev, i) => `   ${i + 1}. ${ev.text}`)
+          : [`   (nenhuma evidência registada)`]),
+        ``,
+        `5. Registo de Repetições (${appState.repetitions.length}/42 sessões de referência):`,
+        ...(appState.repetitions.length > 0
+          ? appState.repetitions.slice(0, 20).map(r => `   - ${r.date}: ${r.mode}`)
+          : [`   (nenhuma repetição registada)`])
+      ];
+      const content = lines.join('\n');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'protocolo-reprogramacao.txt'
+        });
+        showWorkbenchMessage(`Plano exportado como protocolo-reprogramacao.txt.`, false);
+      } else {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'protocolo-reprogramacao.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function renderWorkbench() {
+      const oldEl = document.getElementById('wb-old-belief');
+      const trigEl = document.getElementById('wb-trigger');
+      const newEl = document.getElementById('wb-new-belief');
+      const evCountEl = document.getElementById('wb-ev-count');
+      const evBarEl = document.getElementById('wb-ev-bar');
+      const repCountEl = document.getElementById('wb-rep-count');
+      const repBarEl = document.getElementById('wb-rep-bar');
+      const emptyEl = document.getElementById('wb-evidence-empty');
+      const listEl = document.getElementById('wb-evidence-list');
+
+      if (oldEl) oldEl.value = appState.oldBelief;
+      if (trigEl) trigEl.value = appState.trigger;
+      if (newEl) newEl.value = appState.newBelief;
+
+      const evTotal = appState.evidences.length;
+      if (evCountEl) evCountEl.textContent = `${evTotal} / 10`;
+      if (evBarEl) {
+        const pct = Math.min(100, Math.round((evTotal / 10) * 100));
+        evBarEl.style.width = `${pct}%`;
+        evBarEl.classList.toggle('is-positive', evTotal >= 10);
+      }
+
+      const repTotal = appState.repetitions.length;
+      if (repCountEl) repCountEl.textContent = `${repTotal}`;
+      if (repBarEl) {
+        const repPct = Math.min(100, Math.round((repTotal / 42) * 100));
+        repBarEl.style.width = `${repPct}%`;
+      }
+
+      if (emptyEl && listEl) {
+        if (evTotal === 0) {
+          emptyEl.style.display = 'block';
+          listEl.innerHTML = '';
+        } else {
+          emptyEl.style.display = 'none';
+          listEl.innerHTML = '';
+          appState.evidences.forEach((ev, idx) => {
+            const li = document.createElement('li');
+            li.className = 'evidence-item';
+
+            const textWrap = document.createElement('div');
+            const numSpan = document.createElement('span');
+            numSpan.className = 'label';
+            numSpan.style.marginRight = 'var(--space-sm)';
+            numSpan.textContent = `#${String(idx + 1).padStart(2, '0')}`;
+
+            const bodySpan = document.createElement('span');
+            bodySpan.textContent = ev.text;
+
+            textWrap.appendChild(numSpan);
+            textWrap.appendChild(bodySpan);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn btn-ghost';
+            delBtn.style.minHeight = '44px';
+            delBtn.style.padding = 'var(--space-xs) var(--space-sm)';
+            delBtn.textContent = `Remover`;
+            delBtn.onclick = function() { removeEvidenceItem(ev.id); };
+
+            li.appendChild(textWrap);
+            li.appendChild(delBtn);
+            listEl.appendChild(li);
+          });
+        }
+      }
+    }
+
+    /* =====================================================================
+       SCROLL REVEAL OBSERVER
+       ===================================================================== */
+    function setupRevealObserver() {
+      const sections = document.querySelectorAll('.reveal-section');
+      if (!('IntersectionObserver' in window)) return;
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('is-pending');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+
+      sections.forEach((sec) => {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.92) {
+          sec.classList.add('is-pending');
+          observer.observe(sec);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
