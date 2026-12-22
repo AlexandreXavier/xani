@@ -2,7 +2,7 @@
 
 Personal blog and portfolio website built with Astro 5.
 
-**Live:** [xani.me](https://xani.me/)
+**Live:** [xani.space](https://www.xani.space/)
 
 ## Features
 
@@ -103,4 +103,4 @@ MIT License, Copyright © 2024
 
 ---
 
-Made by [Alexandre Xavier](https://xani.me/)
+Made by [Alexandre Xavier](https://www.xani.space/)

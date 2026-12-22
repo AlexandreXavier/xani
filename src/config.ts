@@ -1,7 +1,7 @@
 import type { Site, SocialObjects } from "./types";
 
 export const SITE: Site = {
-  website: "https://xani.me/", // replace this with your deployed domain
+  website: "https://www.xani.space/",
   author: "Alexandre Xavier",
   desc: "Alexandre Xavier - IT Analyst & AI Developer with 25+ years experience. Insights on AI context pipelines, RAG, Python, Go, cloud architecture, and software development.",
   title: "JAAX",
