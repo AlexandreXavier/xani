@@ -4,7 +4,7 @@ pubDatetime: 2026-12-17T08:00:00Z
 modDatetime: 2026-12-17T08:00:00Z
 title: Agentes de IA com Autoaperfeiçoamento Recursivo (RSI)
 slug: ia-que-se-autoaperfeicoam
-featured: false
+featured: true
 draft: false
 tags:
   - ia
