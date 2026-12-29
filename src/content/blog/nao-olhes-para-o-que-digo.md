@@ -4,6 +4,7 @@ pubDatetime: 2026-12-29T08:00:00Z
 title: Não olhes para o que digo
 slug: nao-olhes-para-o-que-digo
 draft: false
+featured: true
 tags:
   - ia
   - privacidade

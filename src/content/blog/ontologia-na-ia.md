@@ -4,6 +4,7 @@ pubDatetime: 2026-12-26T08:00:00Z
 title: Ontologia na IA
 slug: ontologia-na-ia
 draft: false
+featured: true
 tags:
   - ia
   - ontologia
