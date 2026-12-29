@@ -4,6 +4,7 @@ pubDatetime: 2026-12-29T08:00:00Z
 title: Como as Máquinas Sentem o Mundo
 slug: como-as-maquinas-sentem-o-mundo
 draft: false
+featured: true
 tags:
   - esp32
   - sensores
